@@ -17,6 +17,11 @@ export const PERMISSIONS = {
   settingsManage: "settings.manage",
   auditRead: "audit.read",
   privacyHandle: "privacy.handle",
+  governanceView: "governance.view",
+  governanceManage: "governance.manage",
+  governanceApproveTransition: "governance.approve_transition",
+  financeLedgerCreate: "finance.ledger_create",
+  financeLedgerConfirm: "finance.ledger_confirm",
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -68,6 +73,11 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   "settings.manage": "Editar configurações",
   "audit.read": "Consultar auditoria",
   "privacy.handle": "Atender pedidos de dados (LGPD)",
+  "governance.view": "Ver a governança com detalhes de gestão",
+  "governance.manage": "Gerir órgãos, cargos e mandatos",
+  "governance.approve_transition": "Concluir a transição de gestão",
+  "finance.ledger_create": "Criar transações financeiras",
+  "finance.ledger_confirm": "Confirmar e estornar transações financeiras",
 };
 
 export function isPermission(value: string): value is Permission {

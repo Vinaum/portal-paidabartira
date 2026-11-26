@@ -76,4 +76,5 @@ O shim é uma aproximação. A verificação definitiva é `supabase test db`, q
 - `docs/supabase.md`: criar o projeto, aplicar migrations, e-mails, primeiro superadmin
 - `docs/deploy.md`: GitHub e Vercel
 - `docs/seguranca.md`: modelo de permissões, RLS e convenções obrigatórias
+- `docs/financeiro.md`: núcleo financeiro, razão de partidas dobradas e governança
 - `docs/backup.md`: limites do plano gratuito, backup e recuperação

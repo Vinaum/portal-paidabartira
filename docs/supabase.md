@@ -108,10 +108,12 @@ select tablename, rowsecurity from pg_tables where schemaname = 'public' order b
 
 ## 9. Como funciona o convite
 
-1. A pessoa preenche `/solicitar-acesso`. O pedido fica pendente.
-2. Em `/admin/solicitacoes`, quem tem a permissão de analisar aprova (definindo categoria,
-   fundador e papel), rejeita ou registra um pedido de informações.
-3. Com o pedido aprovado, há duas formas de convidar:
+1. Em `/admin/integrantes/convidar`, quem tem a permissão de analisar solicitações cadastra a
+   pessoa (nome, e-mail, WhatsApp opcional, categoria, fundador e papel). O pedido de acesso
+   público foi desativado: só entra quem é convidado. Pedidos antigos seguem em
+   `/admin/solicitacoes`.
+2. (Pedidos antigos) quem analisa aprova, rejeita ou registra um pedido de informações.
+3. Com o convite cadastrado (ou o pedido aprovado), há duas formas de convidar:
    - **Gerar link de convite:** nenhum e-mail é enviado. O link aparece uma única vez para o
      administrador, que o repassa à pessoa (por exemplo, por WhatsApp). Funciona sem SMTP.
    - **Enviar convite por e-mail:** exige SMTP próprio configurado (seção 5) e o modelo

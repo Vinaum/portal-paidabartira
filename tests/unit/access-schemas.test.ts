@@ -1,42 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { accessRequestSchema, invitationSchema, reviewRequestSchema } from "@/features/acesso/schemas";
+import { invitationSchema, reviewRequestSchema } from "@/features/acesso/schemas";
 
-const valid = {
-  fullName: "Fulana de Tal",
-  nickname: "",
-  email: " Fulana@Example.com ",
-  phone: "",
-  relationship: "Ex-moradora",
-  justification: "Morei na casa entre 2009 e 2012.",
-  extraInfo: "",
-  consent: "on",
-};
 const id = "10000000-0000-4000-8000-000000000001";
-
-describe("accessRequestSchema", () => {
-  it("normaliza e-mail e transforma opcionais vazios em null", () => {
-    const parsed = accessRequestSchema.parse(valid);
-    expect(parsed.email).toBe("fulana@example.com");
-    expect(parsed.nickname).toBeNull();
-    expect(parsed.phone).toBeNull();
-  });
-
-  it("exige o aceite da política", () => {
-    expect(accessRequestSchema.safeParse({ ...valid, consent: null }).success).toBe(false);
-  });
-
-  it("recusa justificativa curta e nome curto", () => {
-    expect(accessRequestSchema.safeParse({ ...valid, justification: "oi" }).success).toBe(false);
-    expect(accessRequestSchema.safeParse({ ...valid, fullName: "A" }).success).toBe(false);
-  });
-
-  it("ignora campos que o visitante não pode definir", () => {
-    const parsed = accessRequestSchema.parse({ ...valid, role: "superadmin", isFounder: true });
-    expect(parsed).not.toHaveProperty("role");
-    expect(parsed).not.toHaveProperty("isFounder");
-  });
-});
 
 describe("reviewRequestSchema", () => {
   it("aprovação exige categoria válida", () => {

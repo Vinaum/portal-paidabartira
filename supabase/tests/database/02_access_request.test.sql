@@ -1,15 +1,28 @@
--- Solicitação de acesso: o visitante só entra pela função, sem escolher
--- papel, sem descobrir quem já pediu acesso e com consentimento registrado.
+-- Solicitação de acesso: fechada ao público (só convite). A função segue
+-- valendo para o servidor: sem escolher papel, sem descobrir quem já pediu
+-- acesso e com consentimento registrado.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = extensions, public;
-select plan(11);
+select plan(13);
 
 grant usage on schema extensions to anon, authenticated;
 grant execute on all functions in schema extensions to anon, authenticated;
 
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select throws_ok(
+  $$select public.submit_membership_request('Visitante', 'v@example.test', 'Agregado', 'Tentando pedir acesso.', '2026-11')$$,
+  '42501', null, 'visitante não pede acesso: só por convite');
+select throws_ok('select * from public.membership_requests', '42501', null,
+  'visitante não lê solicitações');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"role":"authenticated"}', true);
+select throws_ok(
+  $$select public.submit_membership_request('Logado', 'l@example.test', 'Agregado', 'Tentando pedir acesso.', '2026-11')$$,
+  '42501', null, 'sessão autenticada também não pede acesso');
+reset role;
 
 select is(
   public.submit_membership_request(
@@ -29,10 +42,6 @@ select throws_ok(
 select throws_ok(
   $$select public.submit_membership_request('Fulano', 'curta@example.test', 'Agregado', 'curta', '2026-11')$$,
   '23514', null, 'justificativa curta demais é recusada pelo banco');
-select throws_ok('select * from public.membership_requests', '42501', null,
-  'visitante não lê o que enviou nem o que outros enviaram');
-
-reset role;
 select is(
   (select count(*)::int from public.membership_requests where email = 'fulana@example.test'),
   1, 'e-mail repetido não cria segunda solicitação');
@@ -52,11 +61,9 @@ insert into public.membership_requests (full_name, email, relationship, justific
 select 'Carga ' || i, 'carga' || i || '@example.test', 'Agregado', 'Solicitação de carga para o teste.', '2026-11'
 from generate_series(1, 19) as i;
 
-set local role anon;
 select is(
   public.submit_membership_request('Vigésima Primeira', 'extra@example.test', 'Agregado', 'Deveria ser contida pelo limite.', '2026-11'),
   'throttled', 'envios acima do limite por hora são contidos');
-reset role;
 select is(
   (select count(*)::int from public.membership_requests where email = 'extra@example.test'),
   0, 'envio contido não grava nada');

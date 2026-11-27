@@ -75,9 +75,6 @@ export function PublicFooter() {
           <Link href="/ex-moradores" className="underline-offset-4 hover:underline">
             Quem já passou por aqui
           </Link>
-          <Link href="/solicitar-acesso" className="underline-offset-4 hover:underline">
-            Solicitar acesso
-          </Link>
           <Link href="/privacidade" className="underline-offset-4 hover:underline">
             Privacidade
           </Link>

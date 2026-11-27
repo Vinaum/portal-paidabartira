@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 
 import { LogoSeal } from "@/components/layout/logo-seal";
-import { ButtonLink } from "@/components/ui/button";
 import { PhotoFrame, PhotoPlaceholder } from "@/components/ui/photo-frame";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { foundedOnLong, site } from "@/config/site";
@@ -9,7 +8,7 @@ import { HistoryText, HouseImage, HousePeople } from "@/features/portal/componen
 import { HomeUpcomingEvents } from "@/features/eventos/components/public-events";
 
 /**
- * Página inicial: identidade da república e entrada para a área restrita.
+ * Página inicial: identidade da república. Quem tem conta entra pelo "Entrar" do cabeçalho.
  */
 export default function HomePage() {
   return (
@@ -23,12 +22,6 @@ export default function HomePage() {
             Este é o portal da república: um lugar para guardar a memória da casa e manter
             por perto quem passou por ela.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink href="/solicitar-acesso">Solicitar acesso</ButtonLink>
-            <ButtonLink href="/login" variant="outline">
-              Já tenho conta
-            </ButtonLink>
-          </div>
         </div>
         <div className="mx-auto w-full max-w-sm">
           <PhotoFrame caption="Foto da república" tilt="right">

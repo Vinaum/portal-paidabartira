@@ -12,69 +12,11 @@ import { createClient } from "@/lib/supabase/server";
 import { issueInvitation } from "./invite";
 import {
   POLICY_VERSION,
-  accessRequestSchema,
   cancelInvitationSchema,
   invitationSchema,
   inviteMemberSchema,
   reviewRequestSchema,
 } from "./schemas";
-
-const RECEIVED: FormState = {
-  status: "success",
-  message:
-    "Recebemos sua solicitação. A administração da república vai analisar e responder pelo e-mail informado.",
-};
-
-/** Formulário público. Não revela se já havia solicitação para o e-mail. */
-export async function submitAccessRequest(
-  _previous: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  // Campo-isca: pessoas não o veem; robôs costumam preencher. Finge sucesso.
-  if (String(formData.get("website") ?? "") !== "") return RECEIVED;
-
-  const text = (name: string) => String(formData.get(name) ?? "");
-  const values = {
-    fullName: text("fullName"),
-    nickname: text("nickname"),
-    email: text("email"),
-    phone: text("phone"),
-    relationship: text("relationship"),
-    justification: text("justification"),
-    extraInfo: text("extraInfo"),
-  };
-  const parsed = accessRequestSchema.safeParse({ ...values, consent: formData.get("consent") });
-  if (!parsed.success) {
-    return { status: "error", fieldErrors: fieldErrorsFrom(parsed.error), values };
-  }
-
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("submit_membership_request", {
-    p_full_name: parsed.data.fullName,
-    p_email: parsed.data.email,
-    p_relationship: parsed.data.relationship,
-    p_justification: parsed.data.justification,
-    p_policy_version: POLICY_VERSION,
-    p_nickname: parsed.data.nickname,
-    p_phone: parsed.data.phone,
-    p_extra_info: parsed.data.extraInfo,
-  });
-  if (error) {
-    return {
-      status: "error",
-      message: "Não foi possível enviar agora. Confira os dados e tente de novo em alguns minutos.",
-      values,
-    };
-  }
-  if (data === "throttled") {
-    return {
-      status: "error",
-      message: "Recebemos muitas solicitações na última hora. Tente novamente mais tarde.",
-      values,
-    };
-  }
-  return RECEIVED;
-}
 
 /** Aprovar, rejeitar, pedir informações ou reabrir. A regra final é do banco. */
 export async function reviewRequest(_previous: FormState, formData: FormData): Promise<FormState> {

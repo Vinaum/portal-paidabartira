@@ -31,30 +31,6 @@ const optionalText = (max: number, message: string) =>
     .max(max, message)
     .transform((value) => (value === "" ? null : value));
 
-/** Limites iguais aos CHECKs da tabela membership_requests. */
-export const accessRequestSchema = z.object({
-  fullName: z.string().trim().min(3, "Informe seu nome completo.").max(120, "Nome muito longo."),
-  nickname: optionalText(60, "Apelido muito longo."),
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .max(254, "E-mail muito longo.")
-    .pipe(z.email("Informe um e-mail válido.")),
-  phone: optionalText(30, "Telefone muito longo."),
-  relationship: z
-    .string()
-    .trim()
-    .min(2, "Conte qual é a sua relação com a república.")
-    .max(200, "Use até 200 caracteres."),
-  justification: z
-    .string()
-    .trim()
-    .min(10, "Conte um pouco mais (ao menos 10 caracteres).")
-    .max(2000, "Use até 2000 caracteres."),
-  extraInfo: optionalText(2000, "Use até 2000 caracteres."),
-  consent: z.literal("on", { error: "É preciso aceitar a política de privacidade." }),
-});
 
 const adminNotes = optionalText(4000, "Use até 4000 caracteres.");
 const requestId = z.uuid();

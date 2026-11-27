@@ -38,7 +38,7 @@ Sem `.env.local` o portal público funciona e as áreas restritas ficam fechadas
 ## Estrutura
 
 ```text
-src/app/(publico)   portal público (/, /solicitar-acesso, /privacidade, /estilo)
+src/app/(publico)   portal público (/, /privacidade, /estilo, museu, loja…)
 src/app/(auth)      /login, /recuperar-senha, /definir-senha
 src/app/auth        /auth/confirm (destino dos links de e-mail)
 src/app/(membros)   área restrita (/painel, /perfil)

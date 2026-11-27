@@ -23,14 +23,29 @@ import {
 export const metadata: Metadata = { title: "Integrantes" };
 
 export default async function AdminMembersPage({ searchParams }: PageProps<"/admin/integrantes">) {
-  await requirePermission(PERMISSIONS.membersManage);
-  const filters = parseMemberListFilters(await searchParams);
+  const viewer = await requirePermission(PERMISSIONS.membersManage);
+  const params = await searchParams;
+  const filters = parseMemberListFilters(params);
   const { members, total, page, pages } = await listMembers(filters);
   const filtered = Object.entries(filters).some(([key, value]) => key !== "pagina" && value !== undefined);
 
   return (
     <div className="flex flex-col gap-6">
       <SectionHeading as="h1" kicker="Administração" title="Integrantes" />
+      {params.excluido === "1" ? <Notice tone="success">Conta excluída.</Notice> : null}
+      {params.excluido === "sem-registro" ? (
+        <Notice tone="error">A conta foi excluída, mas o registro de conclusão falhou. Confira em Pedidos de dados.</Notice>
+      ) : null}
+      <div className="flex flex-wrap gap-3">
+        {viewer.permissions.includes(PERMISSIONS.requestsReview) ? (
+          <ButtonLink href="/admin/integrantes/convidar">Convidar integrante</ButtonLink>
+        ) : null}
+        {viewer.permissions.includes(PERMISSIONS.rolesAssign) ? (
+          <ButtonLink href="/admin/funcoes" variant="outline">
+            Funções nas organizações
+          </ButtonLink>
+        ) : null}
+      </div>
 
       <form method="get" action="/admin/integrantes" role="search" className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

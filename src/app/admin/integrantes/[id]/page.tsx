@@ -7,10 +7,13 @@ import { Notice } from "@/components/ui/notice";
 import { Seal, Stamp } from "@/components/ui/seal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { MemberForms } from "@/features/admin-integrantes/components/member-forms-section";
+import { AdminDeleteMemberForm } from "@/features/admin-integrantes/components/privacy-forms";
+import { listAssignments, listOrgRoles, listOrganizations } from "@/features/funcoes/queries";
+import { assignmentStatus } from "@/features/funcoes/schemas";
 import { getAdminMember, getMemberHistory } from "@/features/admin-integrantes/queries";
 import { STATUS_LABELS } from "@/features/admin-integrantes/schemas";
 import { requirePermission } from "@/lib/auth/session";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatDay, todayInBrasilia } from "@/lib/format";
 import { CATEGORY_LABELS, PERMISSIONS, ROLE_LABELS, type MemberRole } from "@/lib/permissions";
 
 export const metadata: Metadata = { title: "Integrante" };
@@ -37,7 +40,19 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/inte
   const { id } = await params;
   const member = await getAdminMember(id);
   if (!member) notFound();
-  const history = await getMemberHistory(member.member_id);
+  const canSeeRoles = viewer.permissions.includes(PERMISSIONS.rolesAssign);
+  const [history, assignments, orgRoles, organizations] = await Promise.all([
+    getMemberHistory(member.member_id),
+    canSeeRoles ? listAssignments() : Promise.resolve([]),
+    canSeeRoles ? listOrgRoles() : Promise.resolve([]),
+    canSeeRoles ? listOrganizations() : Promise.resolve([]),
+  ]);
+  const today = todayInBrasilia();
+  const memberRoles = assignments.filter(
+    (row) => row.memberId === member.member_id && assignmentStatus(row, today) !== "encerrada",
+  );
+  const roleLabel = new Map(orgRoles.map((role) => [role.key, role.label]));
+  const orgName = new Map(organizations.map((org) => [org.id, org.name]));
 
   const isSelf = member.member_id === viewer.id;
   const isSuper = viewer.role === "superadmin";
@@ -124,6 +139,31 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/inte
         />
       )}
 
+      {canSeeRoles ? (
+        <Card className="flex flex-col gap-3">
+          <h2 className="text-2xl font-semibold">Funções nas organizações</h2>
+          {memberRoles.length === 0 ? (
+            <p>Nenhuma função ativa.</p>
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {memberRoles.map((row) => (
+                <li key={row.id}>
+                  <strong>{roleLabel.get(row.roleKey) ?? row.roleKey}</strong> · {orgName.get(row.organizationId) ?? ""} ·{" "}
+                  <span className="rotulo text-sepia-escuro">
+                    {row.endsOn ? `${formatDay(row.startsOn)} a ${formatDay(row.endsOn)}` : `desde ${formatDay(row.startsOn)}`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p>
+            <Link href="/admin/funcoes" className="font-semibold underline">
+              Atribuir ou encerrar funções
+            </Link>
+          </p>
+        </Card>
+      ) : null}
+
       <Card className="flex flex-col gap-3">
         <h2 className="text-2xl font-semibold">Histórico</h2>
         {history.length === 0 ? (
@@ -148,6 +188,13 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/inte
           </ol>
         )}
       </Card>
+
+      {canEditLink && member.role !== "superadmin" && viewer.permissions.includes(PERMISSIONS.privacyHandle) ? (
+        <Card className="flex flex-col gap-3">
+          <h2 className="text-2xl font-semibold">Excluir conta</h2>
+          <AdminDeleteMemberForm memberId={member.member_id} memberName={member.display_name} />
+        </Card>
+      ) : null}
     </div>
   );
 }

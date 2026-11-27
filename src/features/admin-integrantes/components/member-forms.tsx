@@ -108,7 +108,7 @@ export function RoleForm({
           </option>
         ))}
       </SelectField>
-      <TextareaField name="reason" label="Motivo (opcional)" rows={2} error={errors.reason} />
+      <TextareaField name="roleReason" label="Motivo da troca (opcional)" rows={2} error={errors.reason} />
       <div>
         <SubmitButton variant="dark" pendingLabel="Salvando…">
           Trocar papel

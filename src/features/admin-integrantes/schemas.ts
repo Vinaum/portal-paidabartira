@@ -100,6 +100,12 @@ export const deleteAccountSchema = z.object({
   confirmation: z.literal(DELETE_CONFIRMATION, { error: `Digite ${DELETE_CONFIRMATION} para confirmar.` }),
 });
 
+export const adminDeleteMemberSchema = z.object({
+  memberId: z.uuid(),
+  deletionReason: z.string().trim().min(5, "Explique o motivo (fica registrado).").max(500, "Use até 500 caracteres."),
+  deletionConfirmation: z.literal(DELETE_CONFIRMATION, { error: `Digite ${DELETE_CONFIRMATION} para confirmar.` }),
+});
+
 export const REQUEST_KIND_LABELS: Record<string, string> = {
   deletion: "Exclusão de conta",
   correction: "Correção de dados",

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { Notice } from "@/components/ui/notice";
 import { SetPasswordForm } from "@/features/auth/components/set-password-form";
-import { getSessionUser } from "@/lib/auth/session";
+import { getCurrentMember, getSessionUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Definir senha" };
 
@@ -36,12 +36,14 @@ async function SetPasswordGate() {
       </>
     );
   }
+  // Quem ainda não é integrante está aceitando um convite: aceita a política aqui.
+  const member = await getCurrentMember().catch(() => null);
   return (
     <>
       <p>
         Conta: <strong>{user.email ?? "e-mail não informado"}</strong>
       </p>
-      <SetPasswordForm />
+      <SetPasswordForm needsConsent={!member} />
     </>
   );
 }

@@ -9,7 +9,13 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-import { deleteAccountSchema, resolveRequestSchema, setRoleSchema, updateMemberSchema } from "./schemas";
+import {
+  adminDeleteMemberSchema,
+  deleteAccountSchema,
+  resolveRequestSchema,
+  setRoleSchema,
+  updateMemberSchema,
+} from "./schemas";
 
 const BUCKETS = ["member-media", "story-media", "museum-media", "forum-media"] as const;
 // ~100 anos: o Auth só aceita duração, não "para sempre".
@@ -76,7 +82,7 @@ export async function setMemberRole(_previous: FormState, formData: FormData): P
   const parsed = setRoleSchema.safeParse({
     memberId: text(formData, "memberId"),
     role: text(formData, "role"),
-    reason: text(formData, "reason"),
+    reason: text(formData, "roleReason"),
   });
   if (!parsed.success) return { status: "error", fieldErrors: fieldErrorsFrom(parsed.error) };
 
@@ -138,6 +144,29 @@ async function removeFolder(bucket: string, prefix: string): Promise<boolean> {
  * (4) o banco confere e registra a conclusão. Se algo falha no meio, o pedido
  * continua "em análise" e pode ser executado de novo.
  */
+/**
+ * Passos da exclusão, comuns ao pedido do titular e à exclusão pela administração.
+ * Devolve o erro para a tela ou o resultado do registro final.
+ */
+async function runAccountDeletion(requestId: string): Promise<{ error: string } | { finished: boolean }> {
+  const supabase = await createClient();
+  const { data: memberId, error } = await supabase.rpc("admin_begin_account_deletion", { p_request_id: requestId });
+  if (error || typeof memberId !== "string") return { error: errorMessage(error?.code) };
+
+  const cleaned = await Promise.all(BUCKETS.map((bucket) => removeFolder(bucket, memberId)));
+  if (cleaned.includes(false)) {
+    return { error: "Não foi possível apagar os arquivos da pessoa. Nada mais foi apagado; tente de novo." };
+  }
+  const { error: deleteError } = await createAdminClient().auth.admin.deleteUser(memberId);
+  if (deleteError) {
+    return { error: "Não foi possível apagar a conta no Auth. O pedido segue em análise; tente de novo." };
+  }
+  const { error: finishError } = await supabase.rpc("admin_finish_account_deletion", { p_member_id: memberId });
+  revalidatePath("/admin", "layout");
+  revalidatePath("/diretorio", "layout");
+  return { finished: !finishError };
+}
+
 export async function executeAccountDeletion(_previous: FormState, formData: FormData): Promise<FormState> {
   await requirePermission(PERMISSIONS.privacyHandle);
 
@@ -147,29 +176,40 @@ export async function executeAccountDeletion(_previous: FormState, formData: For
   });
   if (!parsed.success) return { status: "error", fieldErrors: fieldErrorsFrom(parsed.error) };
 
-  const supabase = await createClient();
-  const { data: memberId, error } = await supabase.rpc("admin_begin_account_deletion", {
-    p_request_id: parsed.data.requestId,
+  const result = await runAccountDeletion(parsed.data.requestId);
+  if ("error" in result) return { status: "error", message: result.error };
+  // O pedido some junto com a conta, então a confirmação vai pela URL.
+  redirect(`/admin/privacidade?concluido=${result.finished ? "exclusao" : "sem-registro"}`);
+}
+
+/**
+ * Exclusão de conta decidida pela administração (sem pedido do titular). O banco
+ * abre o pedido com o motivo e confere as mesmas proteções; depois seguem os
+ * mesmos passos da exclusão pedida pelo titular. Irreversível.
+ */
+export async function deleteMemberByAdmin(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission(PERMISSIONS.privacyHandle);
+  await requirePermission(PERMISSIONS.membersManage);
+
+  const parsed = adminDeleteMemberSchema.safeParse({
+    memberId: text(formData, "memberId"),
+    deletionReason: text(formData, "deletionReason"),
+    deletionConfirmation: text(formData, "deletionConfirmation").trim(),
   });
-  if (error || typeof memberId !== "string") {
+  if (!parsed.success) return { status: "error", fieldErrors: fieldErrorsFrom(parsed.error) };
+
+  const supabase = await createClient();
+  const { data: requestId, error } = await supabase.rpc("admin_open_account_deletion", {
+    p_member_id: parsed.data.memberId,
+    p_reason: parsed.data.deletionReason,
+  });
+  if (error || typeof requestId !== "string") {
+    if (error?.code === "42501" && error.message && !/permission denied/i.test(error.message)) {
+      return { status: "error", message: error.message };
+    }
     return { status: "error", message: errorMessage(error?.code) };
   }
-
-  const cleaned = await Promise.all(BUCKETS.map((bucket) => removeFolder(bucket, memberId)));
-  if (cleaned.includes(false)) {
-    return {
-      status: "error",
-      message: "Não foi possível apagar os arquivos da pessoa. Nada mais foi apagado; tente de novo.",
-    };
-  }
-  const { error: deleteError } = await createAdminClient().auth.admin.deleteUser(memberId);
-  if (deleteError) {
-    return { status: "error", message: "Não foi possível apagar a conta no Auth. O pedido segue em análise; tente de novo." };
-  }
-
-  const { error: finishError } = await supabase.rpc("admin_finish_account_deletion", { p_member_id: memberId });
-  revalidatePath("/admin", "layout");
-  revalidatePath("/diretorio", "layout");
-  // O pedido some junto com a conta, então a confirmação vai pela URL.
-  redirect(`/admin/privacidade?concluido=${finishError ? "sem-registro" : "exclusao"}`);
+  const result = await runAccountDeletion(requestId);
+  if ("error" in result) return { status: "error", message: result.error };
+  redirect(`/admin/integrantes?excluido=${result.finished ? "1" : "sem-registro"}`);
 }

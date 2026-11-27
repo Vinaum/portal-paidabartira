@@ -8,7 +8,7 @@ import { TextField } from "@/components/ui/text-field";
 import { SubmitButton } from "@/features/auth/components/submit-button";
 import { initialFormState, type FormState } from "@/lib/form";
 
-import { executeAccountDeletion, resolveDataRequest } from "../actions";
+import { deleteMemberByAdmin, executeAccountDeletion, resolveDataRequest } from "../actions";
 import { DELETE_CONFIRMATION } from "../schemas";
 
 function Feedback({ state }: { state: FormState }) {
@@ -64,6 +64,40 @@ export function DeleteAccountForm({ requestId, memberName }: { requestId: string
       <div>
         <SubmitButton variant="dark" pendingLabel="Excluindo…">
           Excluir a conta agora
+        </SubmitButton>
+      </div>
+    </form>
+  );
+}
+
+/** Exclusão decidida pela administração (sem pedido do titular). */
+export function AdminDeleteMemberForm({ memberId, memberName }: { memberId: string; memberName: string }) {
+  const [state, formAction] = useActionState(deleteMemberByAdmin, initialFormState);
+  return (
+    <form action={formAction} className="flex flex-col gap-4">
+      <Feedback state={state} />
+      <input type="hidden" name="memberId" value={memberId} />
+      <p>
+        Apaga <strong>{memberName}</strong> de vez: login, perfil, fotos, histórias, mensagens do fórum, funções e a
+        solicitação de acesso original. <strong>Não há como desfazer.</strong> Para só impedir o acesso, use a situação
+        “Desativado” acima. Ficam os registros de auditoria, sem texto livre, e o motivo informado.
+      </p>
+      <TextField
+        name="deletionReason"
+        label="Motivo da exclusão (fica registrado)"
+        maxLength={500}
+        required
+        error={state.fieldErrors?.deletionReason}
+      />
+      <TextField
+        name="deletionConfirmation"
+        label={`Digite ${DELETE_CONFIRMATION} para confirmar`}
+        autoComplete="off"
+        error={state.fieldErrors?.deletionConfirmation}
+      />
+      <div>
+        <SubmitButton variant="dark" pendingLabel="Excluindo…">
+          Excluir a conta
         </SubmitButton>
       </div>
     </form>

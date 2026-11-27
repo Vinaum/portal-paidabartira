@@ -29,12 +29,13 @@ const requestSchema = z.object({
   admin_notes: z.string().nullable(),
   reviewed_at: z.string().nullable(),
   created_at: z.string(),
+  origin: z.enum(["solicitacao", "convite"]),
 });
 export type AccessRequest = z.infer<typeof requestSchema>;
 
 const COLUMNS =
   "id, full_name, nickname, email, phone, relationship, justification, extra_info, policy_version, " +
-  "status, assigned_category, assigned_is_founder, assigned_role, info_request, admin_notes, reviewed_at, created_at";
+  "status, assigned_category, assigned_is_founder, assigned_role, info_request, admin_notes, reviewed_at, created_at, origin";
 
 export async function listAccessRequests(status?: RequestStatus): Promise<AccessRequest[]> {
   const supabase = await createClient();

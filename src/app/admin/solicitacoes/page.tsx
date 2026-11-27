@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ButtonLink } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Stamp } from "@/components/ui/seal";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -23,13 +24,17 @@ const statusTone: Record<RequestStatus, "verde" | "preto" | "vinho"> = {
 
 export default async function RequestsPage({ searchParams }: PageProps<"/admin/solicitacoes">) {
   await requirePermission(PERMISSIONS.requestsReview);
-  const { status: rawStatus } = await searchParams;
+  const { status: rawStatus, cancelado } = await searchParams;
   const status = REQUEST_STATUSES.find((value) => value === rawStatus);
   const requests = await listAccessRequests(status);
 
   return (
     <div className="flex flex-col gap-6">
-      <SectionHeading as="h1" kicker="Administração" title="Solicitações de acesso" />
+      <SectionHeading as="h1" kicker="Administração" title="Solicitações e convites" />
+      {cancelado === "1" ? <Notice tone="success">Convite cancelado.</Notice> : null}
+      <div>
+        <ButtonLink href="/admin/integrantes/convidar">Convidar integrante</ButtonLink>
+      </div>
 
       <nav aria-label="Filtrar por situação" className="flex flex-wrap gap-x-4 gap-y-2">
         <FilterLink href="/admin/solicitacoes" active={!status}>

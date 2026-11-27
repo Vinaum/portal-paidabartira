@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Card } from "@/components/ui/card";
+import { DeleteForm } from "@/components/ui/delete-form";
+import { cancelInvitation } from "@/features/acesso/actions";
 import { Notice } from "@/components/ui/notice";
 import { Seal, Stamp } from "@/components/ui/seal";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -42,7 +44,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/admin/so
           ← Todas as solicitações
         </Link>
       </p>
-      <SectionHeading as="h1" kicker="Solicitação de acesso" title={request.full_name} />
+      <SectionHeading as="h1" kicker={request.origin === "convite" ? "Convite da administração" : "Solicitação de acesso"} title={request.full_name} />
       <div>
         <Stamp tone={open ? "vinho" : "preto"}>{REQUEST_STATUS_LABELS[request.status]}</Stamp>
       </div>
@@ -56,7 +58,16 @@ export default async function RequestDetailPage({ params }: PageProps<"/admin/so
           <Item label="Relação com a república" value={request.relationship} wide />
           <Item label="Vínculo" value={request.justification} wide />
           <Item label="Informações adicionais" value={request.extra_info} wide />
-          <Item label="Política aceita" value={`versão ${request.policy_version}`} />
+          <Item
+            label="Política aceita"
+            value={
+              request.origin === "convite"
+                ? request.status === "activated"
+                  ? "aceita ao criar a conta"
+                  : "será aceita ao criar a conta"
+                : `versão ${request.policy_version}`
+            }
+          />
         </dl>
       </Card>
 
@@ -103,8 +114,25 @@ export default async function RequestDetailPage({ params }: PageProps<"/admin/so
               {invitations[0].accepted_at ? " (aceito)" : " (ainda não aceito)"}
             </p>
           ) : null}
-          <InvitationForm requestId={request.id} resend={request.status === "invited"} />
-          {request.status === "approved" ? <ReopenForm requestId={request.id} /> : null}
+          <InvitationForm
+            requestId={request.id}
+            resend={request.status === "invited"}
+            fullName={request.full_name}
+            phone={request.phone}
+          />
+          {request.status === "approved" && request.origin === "solicitacao" ? <ReopenForm requestId={request.id} /> : null}
+        </Card>
+      ) : null}
+
+      {request.status === "approved" || request.status === "invited" ? (
+        <Card>
+          <DeleteForm
+            action={cancelInvitation}
+            hidden={{ requestId: request.id }}
+            title="Cancelar convite"
+            description="O link ou e-mail enviado deixa de valer e a pessoa não consegue criar a conta. Dá para convidar de novo depois."
+            buttonLabel="Cancelar convite"
+          />
         </Card>
       ) : null}
 

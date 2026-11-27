@@ -282,3 +282,22 @@ Migration `20261127000100_vacancies.sql`.
   ID da pessoa, e a exclusão de conta apaga a pasta.
 - Exclusão de conta: as mensagens da pessoa somem; o tópico que ela abriu fica sem autoria e
   sem a abertura, para não apagar as respostas de outras pessoas (política v7).
+
+## Convites e exclusão pela administração
+
+- Convite direto (`admin_invite_member`, `requests.review`): cria a solicitação já aprovada,
+  com origem `convite`, respeitando quem pode conceder cada papel (`can_assign_role`). Recusa
+  e-mail de integrante existente e convite em andamento para o mesmo e-mail.
+- Envio: e-mail pelo Supabase Auth, ou link gerado uma única vez para a administração enviar
+  pelo WhatsApp (`wa.me` com a mensagem pronta, aberto no aparelho de quem convida). O portal
+  não integra com a API do WhatsApp nem guarda o link.
+- Quem foi convidado diretamente aceita a política ao definir a senha:
+  `activate_membership(p_policy_version)` recusa a ativação sem a versão, e o consentimento
+  registra a versão aceita.
+- Cancelar convite (`admin_cancel_invitation`): só antes de aceito; o servidor apaga os
+  usuários pendentes do Auth, e o link deixa de valer.
+- Exclusão pela administração (`admin_open_account_deletion`, exige `members.manage` e
+  `privacy.handle`): abre um pedido de exclusão com o motivo e segue os mesmos passos da
+  exclusão pedida pelo titular. Ninguém exclui a si mesmo; superadmin não é excluído por aqui;
+  administrador só pelo superadmin. Desativar (situação `Desativado`) continua sendo o
+  caminho para só bloquear o acesso.

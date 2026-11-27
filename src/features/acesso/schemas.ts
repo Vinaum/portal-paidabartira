@@ -3,7 +3,7 @@ import { z } from "zod";
 import { MEMBER_CATEGORIES, MEMBER_ROLES } from "@/lib/permissions";
 
 /** Versão vigente da política de privacidade (tabela privacy_policy_versions). */
-export const POLICY_VERSION = "2026-11-26.1";
+export const POLICY_VERSION = "2026-11-26.2";
 
 export const REQUEST_STATUSES = [
   "pending",
@@ -82,3 +82,24 @@ export const invitationSchema = z.object({
   requestId,
   mode: z.enum(["email", "link"]),
 });
+
+/** Convite direto pela administração (sem pedido de acesso). */
+export const inviteMemberSchema = z
+  .object({
+    fullName: z.string().trim().min(3, "Informe o nome completo.").max(120, "Use até 120 caracteres."),
+    nickname: optionalText(60, "Use até 60 caracteres."),
+    email: z.string().trim().toLowerCase().max(254).email("Informe um e-mail válido."),
+    phone: optionalText(30, "Use até 30 caracteres.").refine((value) => value === null || /^[+\d\s().-]{8,30}$/.test(value), {
+      message: "Use só números, espaços, parênteses, + e -.",
+    }),
+    category: z.enum(MEMBER_CATEGORIES, { error: "Escolha a categoria." }),
+    isFounder: z.boolean(),
+    role: z.enum(MEMBER_ROLES),
+    mode: z.enum(["email", "link"]),
+  })
+  .refine((value) => !value.isFounder || value.category === "ex_morador", {
+    path: ["isFounder"],
+    message: "O atributo fundador só vale para ex-moradores.",
+  });
+
+export const cancelInvitationSchema = z.object({ requestId });

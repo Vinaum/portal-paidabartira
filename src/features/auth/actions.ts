@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 
+import { POLICY_VERSION } from "@/features/acesso/schemas";
 import { getSessionUser } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
@@ -95,8 +96,16 @@ export async function setPassword(
     password: formData.get("password"),
     confirmation: formData.get("confirmation"),
   });
-  if (!parsed.success) {
-    return { status: "error", fieldErrors: fieldErrorsFrom(parsed.error) };
+  const needsConsent = formData.get("needsConsent") === "1";
+  const acceptedPolicy = formData.get("acceptPolicy") === "on";
+  if (!parsed.success || (needsConsent && !acceptedPolicy)) {
+    return {
+      status: "error",
+      fieldErrors: {
+        ...(parsed.success ? {} : fieldErrorsFrom(parsed.error)),
+        ...(needsConsent && !acceptedPolicy ? { acceptPolicy: "É preciso aceitar a política para criar a conta." } : {}),
+      },
+    };
   }
 
   const supabase = await createClient();
@@ -110,7 +119,11 @@ export async function setPassword(
     };
   }
 
-  const { error: activationError } = await supabase.rpc("activate_membership");
+  // Convite ainda não aceito: a pessoa aceita a política aqui (obrigatório no
+  // convite direto, que não passou pelo pedido de acesso).
+  const { error: activationError } = await supabase.rpc("activate_membership", {
+    p_policy_version: acceptedPolicy ? POLICY_VERSION : null,
+  });
   if (activationError) {
     return {
       status: "error",

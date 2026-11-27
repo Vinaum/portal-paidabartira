@@ -29,9 +29,9 @@ export default function PrivacyPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-2xl font-semibold">O que mudou nesta versão</h2>
         <p>
-          Esta versão passa a cobrir o Fórum: os tópicos, as respostas e as fotos que você publicar ali, e o registro
-          de até onde você já leu cada tópico, usado só para marcar o que é novidade. A versão anterior cobriu as vagas
-          para novos moradores, cujos dados de interessados ficam guardados por no máximo 90 dias.
+          Esta versão passa a cobrir o convite direto: a administração pode cadastrar o nome, o e-mail e, se quiser, o
+          WhatsApp de quem convida, e essa pessoa aceita a política ao criar a conta. Também explica que a
+          administração pode excluir uma conta, com o motivo registrado. A versão anterior cobriu o Fórum.
         </p>
       </section>
 
@@ -53,6 +53,12 @@ export default function PrivacyPage() {
           <li>
             <strong>Pedido de acesso:</strong> nome, apelido, e-mail, telefone (opcional), relação com a república
             e o que você escrever sobre o seu vínculo. Servem só para a administração decidir sobre o pedido.
+          </li>
+          <li>
+            <strong>Convite da administração:</strong> quando a administração convida alguém diretamente, ela cadastra
+            nome, apelido (opcional), e-mail e WhatsApp (opcional). O WhatsApp serve só para enviar o link de convite,
+            pelo próprio aplicativo de quem convida; o portal não envia mensagens por ele. A política é aceita ao criar
+            a conta.
           </li>
           <li>
             <strong>Interesse numa vaga:</strong> nome, e-mail, telefone (opcional), curso ou ocupação (opcional) e a
@@ -171,7 +177,7 @@ export default function PrivacyPage() {
             dados de quem se interessou, não.
           </li>
           <li>
-            <strong>Pedido de acesso:</strong> visto apenas por quem analisa solicitações.
+            <strong>Pedido de acesso e convite:</strong> vistos apenas por quem analisa solicitações e convida.
           </li>
         </ul>
       </section>
@@ -189,8 +195,8 @@ export default function PrivacyPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-2xl font-semibold">Por quanto tempo e o que acontece ao excluir a conta</h2>
         <p>
-          Guardamos os dados enquanto a sua conta existir. Quando você pede a exclusão e a administração a executa,
-          a exclusão é definitiva e apaga:
+          Guardamos os dados enquanto a sua conta existir. Quando você pede a exclusão e a administração a executa
+          (ou quando a administração decide excluir a conta, registrando o motivo), a exclusão é definitiva e apaga:
         </p>
         <ul className="list-disc space-y-1 pl-6">
           <li>o perfil e tudo que está nele, incluindo foto, contatos, endereço, redes e aniversário;</li>

@@ -1,18 +1,21 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { requirePermission } from "@/lib/auth/session";
-import { fieldErrorsFrom, type FormState } from "@/lib/form";
+import { fieldErrorsFrom, isDeleteConfirmed, type FormState } from "@/lib/form";
 import { PERMISSIONS } from "@/lib/permissions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-import { getAccessRequest, listInvitations } from "./queries";
+import { issueInvitation } from "./invite";
 import {
   POLICY_VERSION,
   accessRequestSchema,
+  cancelInvitationSchema,
   invitationSchema,
+  inviteMemberSchema,
   reviewRequestSchema,
 } from "./schemas";
 
@@ -128,84 +131,89 @@ function reviewErrorMessage(code: string | undefined): string {
   return "Não foi possível concluir. Recarregue a página e tente de novo.";
 }
 
-/**
- * Cria o usuário convidado no Supabase Auth e registra o convite.
- *
- * É uma das três operações que usam a chave secreta (ver lib/supabase/admin.ts):
- * a permissão do administrador é conferida antes, e o registro em auditoria
- * é feito por `admin_register_invitation`.
- *
- * Modos:
- *   email -> o Supabase envia o e-mail de convite (exige SMTP configurado);
- *   link  -> nenhum e-mail é enviado; o administrador recebe o link uma única
- *            vez e o repassa ao convidado por um canal de confiança.
- */
+/** Envia (ou reenvia) o convite de uma solicitação aprovada. */
 export async function createInvitation(_previous: FormState, formData: FormData): Promise<FormState> {
   await requirePermission(PERMISSIONS.requestsReview);
-
   const parsed = invitationSchema.safeParse({
     requestId: formData.get("requestId"),
     mode: formData.get("mode"),
   });
   if (!parsed.success) return { status: "error", message: "Pedido inválido." };
-  const { requestId, mode } = parsed.data;
+  const result = await issueInvitation(parsed.data.requestId, parsed.data.mode);
+  revalidatePath("/admin/solicitacoes", "layout");
+  return result;
+}
 
-  const request = await getAccessRequest(requestId);
-  if (!request || (request.status !== "approved" && request.status !== "invited")) {
-    return { status: "error", message: "A solicitação precisa estar aprovada para receber convite." };
-  }
-
-  const admin = createAdminClient();
-
-  // Reenvio: convites ainda não aceitos são descartados junto com o usuário
-  // pendente no Auth (um convite não aceito nunca tem integrante associado).
-  const pending = (await listInvitations(requestId)).filter((invitation) => !invitation.accepted_at);
-  for (const invitation of pending) {
-    const { error } = await admin.auth.admin.deleteUser(invitation.auth_user_id);
-    if (error) {
-      return { status: "error", message: "Não foi possível substituir o convite anterior." };
-    }
-  }
-
-  let userId: string;
-  let invitePath: string | null = null;
-
-  if (mode === "email") {
-    const { data, error } = await admin.auth.admin.inviteUserByEmail(request.email);
-    if (error || !data.user) {
-      return {
-        status: "error",
-        message:
-          "O Supabase não enviou o e-mail. Sem SMTP próprio, ele só envia para endereços da equipe do projeto. Use \"Gerar link de convite\".",
-      };
-    }
-    userId = data.user.id;
-  } else {
-    const { data, error } = await admin.auth.admin.generateLink({ type: "invite", email: request.email });
-    if (error || !data.user || !data.properties?.hashed_token) {
-      return { status: "error", message: "Não foi possível gerar o link de convite." };
-    }
-    userId = data.user.id;
-    invitePath = `/auth/confirm?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=invite`;
-  }
+/**
+ * Convite direto: a administração cadastra a pessoa já aprovada (categoria e
+ * papel) e envia o convite por e-mail ou gera o link para o WhatsApp.
+ */
+export async function inviteMember(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission(PERMISSIONS.requestsReview);
+  const values = {
+    fullName: String(formData.get("fullName") ?? ""),
+    nickname: String(formData.get("nickname") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    phone: String(formData.get("phone") ?? ""),
+    category: String(formData.get("category") ?? ""),
+    role: String(formData.get("role") ?? "membro"),
+    mode: String(formData.get("mode") ?? "link"),
+  };
+  const parsed = inviteMemberSchema.safeParse({ ...values, isFounder: formData.get("isFounder") === "on" });
+  if (!parsed.success) return { status: "error", fieldErrors: fieldErrorsFrom(parsed.error), values };
+  const input = parsed.data;
 
   const supabase = await createClient();
-  const { error: registerError } = await supabase.rpc("admin_register_invitation", {
-    p_request_id: requestId,
-    p_auth_user_id: userId,
+  const { data: requestId, error } = await supabase.rpc("admin_invite_member", {
+    p_full_name: input.fullName,
+    p_nickname: input.nickname,
+    p_email: input.email,
+    p_phone: input.phone,
+    p_category: input.category,
+    p_is_founder: input.isFounder,
+    p_role: input.role,
+    p_policy_version: POLICY_VERSION,
   });
-  if (registerError) {
-    // Sem registro não há convite válido: desfaz o usuário recém-criado.
-    await admin.auth.admin.deleteUser(userId);
-    return { status: "error", message: "Não foi possível registrar o convite. Nada foi enviado." };
+  if (error || typeof requestId !== "string") {
+    const message =
+      error?.code === "42501"
+        ? "Você não tem permissão para convidar com este papel."
+        : error?.code === "23514" && error.message && !/violates|constraint/i.test(error.message)
+          ? error.message
+          : "Não foi possível criar o convite.";
+    return { status: "error", message, values };
   }
 
+  const result = await issueInvitation(requestId, input.mode);
   revalidatePath("/admin/solicitacoes", "layout");
-  return invitePath
-    ? {
-        status: "success",
-        message: "Link gerado. Ele aparece só agora: copie e envie ao convidado.",
-        data: { invitePath },
-      }
-    : { status: "success", message: `Convite enviado para ${request.email}.` };
+  if (result.status === "error") {
+    return {
+      status: "error",
+      message: `O convite foi cadastrado, mas o envio falhou: ${result.message}`,
+      data: { requestId },
+    };
+  }
+  return result;
+}
+
+/** Cancela um convite ainda não aceito e apaga o usuário pendente no Auth. */
+export async function cancelInvitation(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission(PERMISSIONS.requestsReview);
+  const parsed = cancelInvitationSchema.safeParse({ requestId: formData.get("requestId") });
+  if (!parsed.success) return { status: "error", message: "Pedido inválido." };
+  if (!isDeleteConfirmed(formData)) return { status: "error", message: "Marque a confirmação para cancelar." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_cancel_invitation", { p_request_id: parsed.data.requestId });
+  if (error) {
+    return {
+      status: "error",
+      message: error.code === "23514" ? "Este convite já foi aceito ou não está mais pendente." : "Não foi possível cancelar.",
+    };
+  }
+  const admin = createAdminClient();
+  for (const row of (data ?? []) as { auth_user_id: string }[]) {
+    await admin.auth.admin.deleteUser(row.auth_user_id);
+  }
+  revalidatePath("/admin/solicitacoes", "layout");
+  redirect("/admin/solicitacoes?cancelado=1");
 }

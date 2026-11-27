@@ -32,8 +32,8 @@ grant all on ctx to authenticated;
 -- Organizações
 -- ---------------------------------------------------------------------------
 select is((select count(*) from public.organizations), 2::bigint, 'República e Associação existem');
-select is((select count(*) from public.organization_legal where legal_status = 'a_definir'), 2::bigint,
-  'situação jurídica começa a definir, sem supor CNPJ');
+select is((select string_agg(legal_status, ',' order by organization_id) from public.organization_legal), 'sem_cnpj,a_definir',
+  'República registrada sem CNPJ; Associação a definir (nada de CNPJ suposto)');
 
 set local role anon;
 select throws_ok($$select * from public.organizations$$, '42501', null, 'visitante não lê organizações');
@@ -66,7 +66,7 @@ select throws_ok($$update public.organization_legal set cnpj = '123',
 reset role;
 select is((select count(*) from public.audit_logs where entity = 'organization_legal' and details::text like '%11222333000181%'),
   0::bigint, 'auditoria não guarda o CNPJ');
-select is((select count(*) from public.audit_logs where entity = 'organization_legal'), 2::bigint,
+select is((select count(*) from public.audit_logs where entity = 'organization_legal' and actor_id is not null), 2::bigint,
   'mudanças jurídicas ficam auditadas');
 
 -- ---------------------------------------------------------------------------

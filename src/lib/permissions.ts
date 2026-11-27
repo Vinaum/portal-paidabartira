@@ -24,6 +24,8 @@ export const PERMISSIONS = {
   financeLedgerConfirm: "finance.ledger_confirm",
   forumModerate: "forum.moderate",
   forumManage: "forum.manage",
+  rolesAssign: "roles.assign",
+  financeLedgerRead: "finance.ledger_read",
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -82,6 +84,8 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   "finance.ledger_confirm": "Confirmar e estornar transações financeiras",
   "forum.moderate": "Moderar o fórum",
   "forum.manage": "Gerenciar categorias do fórum",
+  "roles.assign": "Atribuir funções nas organizações",
+  "finance.ledger_read": "Ver o razão e os saldos",
 };
 
 export function isPermission(value: string): value is Permission {

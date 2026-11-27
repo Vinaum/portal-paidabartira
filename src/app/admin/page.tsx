@@ -26,6 +26,7 @@ export default async function AdminHomePage() {
   const canPublish = member.permissions.includes(PERMISSIONS.announcementsPublish);
   const canModerate = member.permissions.includes(PERMISSIONS.storiesModerate);
   const canManageForum = member.permissions.includes(PERMISSIONS.forumManage);
+  const canAssignRoles = member.permissions.includes(PERMISSIONS.rolesAssign);
   const canSettings = member.permissions.includes(PERMISSIONS.settingsManage);
   const canManageStore = member.permissions.includes(PERMISSIONS.storeManage);
   const canManageMembers = member.permissions.includes(PERMISSIONS.membersManage);
@@ -125,6 +126,18 @@ export default async function AdminHomePage() {
           </div>
           <ButtonLink href="/admin/historias" variant="dark">
             Moderar histórias
+          </ButtonLink>
+        </Card>
+      ) : null}
+
+      {canAssignRoles ? (
+        <Card className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-semibold">Funções nas organizações</h2>
+            <p>Presidente, tesoureiro e outras funções, cada uma valendo só na sua entidade.</p>
+          </div>
+          <ButtonLink href="/admin/funcoes" variant="dark">
+            Atribuir funções
           </ButtonLink>
         </Card>
       ) : null}

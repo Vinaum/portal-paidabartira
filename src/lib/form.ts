@@ -21,3 +21,8 @@ export function fieldErrorsFrom(error: z.ZodError): Record<string, string> {
   }
   return errors;
 }
+
+/** Ações destrutivas exigem a caixa de confirmação marcada (conferido no servidor). */
+export function isDeleteConfirmed(formData: FormData): boolean {
+  return formData.get("confirm") === "on";
+}

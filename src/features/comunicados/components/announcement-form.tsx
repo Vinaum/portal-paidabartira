@@ -8,7 +8,7 @@ import { TextField } from "@/components/ui/text-field";
 import { SubmitButton } from "@/features/auth/components/submit-button";
 import { initialFormState } from "@/lib/form";
 
-import { deleteAnnouncement, saveAnnouncement } from "../actions";
+import { saveAnnouncement } from "../actions";
 import { VISIBILITIES, VISIBILITY_LABELS } from "../schemas";
 
 export type AnnouncementFormValues = {
@@ -53,19 +53,6 @@ export function AnnouncementForm({ announcement = EMPTY }: { announcement?: Anno
       <div>
         <SubmitButton pendingLabel="Salvando…">{announcement.id ? "Salvar comunicado" : "Publicar comunicado"}</SubmitButton>
       </div>
-    </form>
-  );
-}
-
-export function DeleteAnnouncementForm({ announcementId }: { announcementId: string }) {
-  const [state, formAction] = useActionState(deleteAnnouncement, initialFormState);
-  return (
-    <form action={formAction} className="flex items-center gap-3">
-      <input type="hidden" name="announcementId" value={announcementId} />
-      <SubmitButton variant="outline" pendingLabel="Apagando…">
-        Apagar comunicado
-      </SubmitButton>
-      {state.status === "error" ? <span className="text-sm font-semibold text-vinho">{state.message}</span> : null}
     </form>
   );
 }

@@ -128,3 +128,5 @@ export const managerSchema = z.object({
   memberId: z.uuid({ error: "Escolha o integrante." }),
   active: z.boolean(),
 });
+
+export const productIdSchema = z.object({ productId: z.uuid() });

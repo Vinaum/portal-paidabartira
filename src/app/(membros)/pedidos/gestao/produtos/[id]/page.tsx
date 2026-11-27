@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { Card } from "@/components/ui/card";
+import { DeleteForm } from "@/components/ui/delete-form";
+import { deleteProduct } from "@/features/loja/actions";
 import { Notice } from "@/components/ui/notice";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { centsToInput } from "@/features/caixinha/money";
@@ -44,6 +46,15 @@ export default async function EditProductPage({ params, searchParams }: PageProp
             isPublished: product.is_published,
             isAvailable: product.is_available,
           }}
+        />
+      </Card>
+      <Card>
+        <DeleteForm
+          action={deleteProduct}
+          hidden={{ productId: product.id }}
+          title="Excluir produto"
+          description="Remove o produto e a foto. Só é possível se ninguém tiver encomendado; nesse caso, desmarque “Publicado” ou “Disponível”."
+          buttonLabel="Excluir produto"
         />
       </Card>
     </div>

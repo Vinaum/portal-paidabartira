@@ -11,10 +11,11 @@ import { PERMISSIONS } from "@/lib/permissions";
 
 export const metadata: Metadata = { title: "Produtos da loja" };
 
-export default async function ShopProductsPage() {
+export default async function ShopProductsPage({ searchParams }: PageProps<"/pedidos/gestao/produtos">) {
   const member = await requireActiveMember();
   if (!(await isShopManager(member.permissions.includes(PERMISSIONS.storeManage)))) redirect("/pedidos");
   const products = await listProducts();
+  const { excluido } = await searchParams;
   return (
     <div className="flex flex-col gap-6">
       <SectionHeading as="h1" kicker="Loja" title="Produtos" />
@@ -22,6 +23,7 @@ export default async function ShopProductsPage() {
         <ButtonLink href="/pedidos/gestao/produtos/novo">Novo produto</ButtonLink>
         <ButtonLink href="/pedidos/gestao" variant="outline">Pedidos</ButtonLink>
       </div>
+      {excluido === "1" ? <Notice tone="success">Produto excluído.</Notice> : null}
       {products.length === 0 ? (
         <Notice>Nenhum produto cadastrado.</Notice>
       ) : (

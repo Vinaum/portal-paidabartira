@@ -76,8 +76,8 @@ select lives_ok($$insert into public.events (title, starts_at, created_by) value
 select throws_ok($$insert into public.events (title, starts_at, created_by) values ('Em nome de outro', now() + interval '3 days', '00000000-0000-0000-0000-0000000000a1')$$, '42501', null, 'moderador não cria em nome de outra pessoa');
 select throws_ok($$insert into public.events (title, starts_at, ends_at, created_by) values ('Fim antes do início', now() + interval '3 days', now() + interval '2 days', '00000000-0000-0000-0000-0000000000b1')$$, '23514', null, 'fim não pode ser antes do início');
 select lives_ok($$update public.events set status = 'cancelled' where id = '00000000-0000-0000-0000-0000000000e2'$$, 'moderador cancela evento');
-delete from public.events where id = '00000000-0000-0000-0000-0000000000e1';
-select is((select count(*) from public.events where id = '00000000-0000-0000-0000-0000000000e1')::int, 1, 'evento publicado não se apaga');
+delete from public.events where id = '00000000-0000-0000-0000-0000000000e4';
+select is((select count(*) from public.events where id = '00000000-0000-0000-0000-0000000000e4')::int, 0, 'evento não rascunho também se exclui');
 delete from public.events where id = '00000000-0000-0000-0000-0000000000e3';
 select is((select count(*) from public.events where id = '00000000-0000-0000-0000-0000000000e3')::int, 0, 'rascunho se apaga');
 reset role;

@@ -4,12 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireActiveMember, requirePermission } from "@/lib/auth/session";
-import { fieldErrorsFrom, type FormState } from "@/lib/form";
+import { fieldErrorsFrom, isDeleteConfirmed, type FormState } from "@/lib/form";
 import { todayInBrasilia } from "@/lib/format";
 import { PERMISSIONS } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
-import { entrySchema, fundSchema, managerSchema, reverseSchema } from "./schemas";
+import { entrySchema, fundIdSchema, fundSchema, managerSchema, reverseSchema } from "./schemas";
 
 const text = (formData: FormData, name: string) => String(formData.get(name) ?? "");
 
@@ -140,4 +140,17 @@ export async function setFundManager(_previous: FormState, formData: FormData): 
 
   revalidateFinance(parsed.data.fundId);
   return { status: "success", message: parsed.data.active ? "Responsável designado." : "Responsável removido." };
+}
+
+/** Exclui a caixinha. O banco recusa se houver lançamentos: nesse caso, encerre-a. */
+export async function deleteFund(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission(PERMISSIONS.financeWrite);
+  const parsed = fundIdSchema.safeParse({ fundId: text(formData, "fundId") });
+  if (!parsed.success) return { status: "error", message: "Caixinha inválida." };
+  if (!isDeleteConfirmed(formData)) return { status: "error", message: "Marque a confirmação para excluir." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_fund", { p_fund_id: parsed.data.fundId });
+  if (error) return { status: "error", message: friendly(error) };
+  revalidateFinance();
+  redirect("/financeiro?excluida=1");
 }

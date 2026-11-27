@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { Card } from "@/components/ui/card";
+import { DeleteForm } from "@/components/ui/delete-form";
+import { deleteFund } from "@/features/caixinha/actions";
 import { Notice } from "@/components/ui/notice";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { AddEntryForm, ReverseEntryForm } from "@/features/caixinha/components/entry-forms";
@@ -124,6 +126,26 @@ export default async function ManageFundPage({ params, searchParams }: PageProps
                 isActive: fund.is_active,
               }}
             />
+          </Card>
+
+          <Card>
+            {entries.length === 0 ? (
+              <DeleteForm
+                action={deleteFund}
+                hidden={{ fundId: fund.id }}
+                title="Excluir caixinha"
+                description="Remove a caixinha e seus responsáveis. Só é possível enquanto não houver lançamentos."
+                buttonLabel="Excluir caixinha"
+              />
+            ) : (
+              <div className="flex flex-col gap-2">
+                <h2 className="text-2xl font-semibold">Excluir caixinha</h2>
+                <p>
+                  Esta caixinha tem lançamentos, então não pode ser excluída: o livro-caixa é permanente. Para parar de
+                  receber, desmarque “Caixinha ativa” nas configurações.
+                </p>
+              </div>
+            )}
           </Card>
         </>
       ) : null}

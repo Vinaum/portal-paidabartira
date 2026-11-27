@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requirePermission } from "@/lib/auth/session";
-import { fieldErrorsFrom, type FormState } from "@/lib/form";
+import { fieldErrorsFrom, isDeleteConfirmed, type FormState } from "@/lib/form";
 import { PERMISSIONS } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -55,9 +55,14 @@ export async function deleteAnnouncement(_previous: FormState, formData: FormDat
   await requirePermission(PERMISSIONS.announcementsPublish);
   const parsed = deleteSchema.safeParse({ announcementId: text(formData, "announcementId") });
   if (!parsed.success) return { status: "error", message: "Comunicado inválido." };
+  if (!isDeleteConfirmed(formData)) return { status: "error", message: "Marque a confirmação para excluir." };
   const supabase = await createClient();
-  const { error } = await supabase.from("announcements").delete().eq("id", parsed.data.announcementId);
-  if (error) return { status: "error", message: "Não foi possível apagar o comunicado." };
+  const { data, error } = await supabase
+    .from("announcements")
+    .delete()
+    .eq("id", parsed.data.announcementId)
+    .select("id");
+  if (error || !data?.length) return { status: "error", message: "Não foi possível excluir o comunicado." };
   revalidateAnnouncements();
-  redirect("/admin/comunicados?apagado=1");
+  redirect("/admin/comunicados?excluido=1");
 }

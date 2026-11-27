@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireActiveMember, requirePermission } from "@/lib/auth/session";
-import { fieldErrorsFrom, type FormState } from "@/lib/form";
+import { fieldErrorsFrom, isDeleteConfirmed, type FormState } from "@/lib/form";
 import { PERMISSIONS } from "@/lib/permissions";
 import { reencodeToWebp } from "@/lib/images";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -114,11 +114,12 @@ export async function saveEvent(_previous: FormState, formData: FormData): Promi
   redirect(`/admin/eventos/${data.id}?criado=1${flyerOk ? "" : "&flyer=erro"}`);
 }
 
-/** Só rascunho se apaga (a RLS garante); evento publicado se cancela. */
-export async function deleteDraftEvent(_previous: FormState, formData: FormData): Promise<FormState> {
+/** Exclui o evento (qualquer status), as confirmações de presença e o flyer. */
+export async function deleteEvent(_previous: FormState, formData: FormData): Promise<FormState> {
   await requirePermission(PERMISSIONS.eventsManage);
   const parsed = eventIdSchema.safeParse({ eventId: text(formData, "eventId") });
   if (!parsed.success) return { status: "error", message: "Pedido inválido." };
+  if (!isDeleteConfirmed(formData)) return { status: "error", message: "Marque a confirmação para excluir." };
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -127,12 +128,12 @@ export async function deleteDraftEvent(_previous: FormState, formData: FormData)
     .eq("id", parsed.data.eventId)
     .select("id, flyer_path");
   if (error || !data?.length) {
-    return { status: "error", message: "Só rascunhos podem ser apagados. Para um evento publicado, use Cancelado." };
+    return { status: "error", message: "Não foi possível excluir o evento." };
   }
   const flyerPath = data[0]?.flyer_path;
   if (flyerPath) await createAdminClient().storage.from(EVENT_BUCKET).remove([flyerPath]);
   revalidateEvents();
-  redirect("/admin/eventos?apagado=1");
+  redirect("/admin/eventos?excluido=1");
 }
 
 export async function setRsvp(_previous: FormState, formData: FormData): Promise<FormState> {

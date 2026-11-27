@@ -10,11 +10,12 @@ import { PERMISSIONS } from "@/lib/permissions";
 
 export const metadata: Metadata = { title: "Caixinha" };
 
-export default async function FinancePage() {
+export default async function FinancePage({ searchParams }: PageProps<"/financeiro">) {
   const member = await requireActiveMember();
   const canCreate = member.permissions.includes(PERMISSIONS.financeWrite);
   const [funds, managed] = await Promise.all([listFundOverviews(), listManagedFunds()]);
   const managedIds = new Set(managed.map((fund) => fund.id));
+  const { excluida } = await searchParams;
 
   return (
     <div className="flex flex-col gap-6">
@@ -23,6 +24,7 @@ export default async function FinancePage() {
         Transparência do dinheiro da república: quanto entrou, em que foi gasto e quanto sobra. Quem contribuiu não é
         identificado em lugar nenhum.
       </p>
+      {excluida === "1" ? <Notice tone="success">Caixinha excluída.</Notice> : null}
       {canCreate ? (
         <div>
           <ButtonLink href="/financeiro/nova">Nova caixinha</ButtonLink>

@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Eventos" };
 
 export default async function AdminEventsPage({ searchParams }: PageProps<"/admin/eventos">) {
   await requirePermission(PERMISSIONS.eventsManage);
-  const { apagado } = await searchParams;
+  const { excluido } = await searchParams;
   const [upcoming, past] = await Promise.all([
     listEvents({ scope: "upcoming", includeDrafts: true }),
     listEvents({ scope: "past", includeDrafts: true, limit: 20 }),
@@ -24,7 +24,7 @@ export default async function AdminEventsPage({ searchParams }: PageProps<"/admi
         <SectionHeading as="h1" kicker="Administração" title="Eventos" />
         <ButtonLink href="/admin/eventos/novo">Novo evento</ButtonLink>
       </div>
-      {apagado === "1" ? <Notice tone="success">Rascunho apagado.</Notice> : null}
+      {excluido === "1" ? <Notice tone="success">Evento excluído.</Notice> : null}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-2xl font-semibold">Próximos</h2>

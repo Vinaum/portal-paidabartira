@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { DeleteDraftForm } from "@/features/eventos/components/delete-draft-form";
+import { DeleteForm } from "@/components/ui/delete-form";
+import { deleteEvent } from "@/features/eventos/actions";
 import { EventForm } from "@/features/eventos/components/event-form";
 import { flyerUrl } from "@/features/eventos/flyer";
 import { countGoing, getAttendees, getEvent } from "@/features/eventos/queries";
@@ -85,13 +86,15 @@ export default async function EditEventPage({ params, searchParams }: PageProps<
         )}
       </Card>
 
-      {event.status === "draft" ? (
-        <Card className="flex flex-col gap-3">
-          <h2 className="text-2xl font-semibold">Apagar</h2>
-          <p>Só rascunhos podem ser apagados. Um evento publicado se cancela, para manter o registro.</p>
-          <DeleteDraftForm eventId={event.id} />
-        </Card>
-      ) : null}
+      <Card>
+        <DeleteForm
+          action={deleteEvent}
+          hidden={{ eventId: event.id }}
+          title="Excluir evento"
+          description="Remove o evento, as confirmações de presença e o flyer. Para só tirar o evento da agenda mantendo o registro, use o status Cancelado."
+          buttonLabel="Excluir evento"
+        />
+      </Card>
     </div>
   );
 }

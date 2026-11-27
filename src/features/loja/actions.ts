@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import sharp from "sharp";
 
 import { requireActiveMember, requirePermission } from "@/lib/auth/session";
-import { fieldErrorsFrom, type FormState } from "@/lib/form";
+import { fieldErrorsFrom, isDeleteConfirmed, type FormState } from "@/lib/form";
 import { PERMISSIONS } from "@/lib/permissions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -20,6 +20,7 @@ import {
   managerSchema,
   orderIdSchema,
   pixSettingsSchema,
+  productIdSchema,
   productSchema,
   statusSchema,
 } from "./schemas";
@@ -278,4 +279,21 @@ export async function setShopManager(_previous: FormState, formData: FormData): 
   if (error) return { status: "error", message: friendly(error) };
   revalidatePath("/pedidos", "layout");
   return { status: "success", message: parsed.data.active ? "Responsável designado." : "Responsável removido." };
+}
+
+/** Exclui o produto e a foto. O banco recusa se houver encomendas. */
+export async function deleteProduct(_previous: FormState, formData: FormData): Promise<FormState> {
+  const { allowed } = await requireShopManager();
+  if (!allowed) return { status: "error", message: "Você não tem permissão para esta ação." };
+  const parsed = productIdSchema.safeParse({ productId: text(formData, "productId") });
+  if (!parsed.success) return { status: "error", message: "Produto inválido." };
+  if (!isDeleteConfirmed(formData)) return { status: "error", message: "Marque a confirmação para excluir." };
+  const supabase = await createClient();
+  const { data: photoPath, error } = await supabase.rpc("delete_product", { p_product_id: parsed.data.productId });
+  if (error) return { status: "error", message: friendly(error) };
+  if (typeof photoPath === "string" && photoPath) {
+    await createAdminClient().storage.from(SHOP_BUCKET).remove([photoPath]);
+  }
+  revalidateShop();
+  redirect("/pedidos/gestao/produtos?excluido=1");
 }

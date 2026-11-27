@@ -103,7 +103,11 @@ Padrões na criação da conta: telefone e endereço privados; as demais, soment
 - Visitante lê só eventos públicos publicados ou cancelados, e só as colunas de apresentação
   (sem `created_by`). Integrante ativo lê todos os publicados ou cancelados. Rascunhos, só
   para quem tem `events.manage`, que também escreve (a RLS confere; a ação confere de novo).
-- Evento publicado não se apaga, se cancela (fica o registro); só rascunho se apaga.
+- Excluir é diferente de cancelar, encerrar ou despublicar: a linha sai do banco e a tela pede
+  confirmação explícita, conferida de novo no servidor. Quem gerencia eventos exclui evento em
+  qualquer status, junto com as presenças e o flyer. Caixinha só se exclui sem lançamentos
+  (`delete_fund`) e produto só sem encomendas (`delete_product`); com histórico, encerra-se ou
+  despublica-se. Cada exclusão fica na auditoria.
 - Confirmação de presença: só integrante ativo, em nome próprio, em evento publicado que
   ainda não terminou. Quem vai aparece pelo nome de apresentação, apenas para integrantes
   ativos (`event_attendees` é `SECURITY INVOKER`). Testes em `06_events.test.sql`.

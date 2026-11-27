@@ -96,3 +96,5 @@ export const managerSchema = z.object({
   memberId: z.uuid({ error: "Escolha o integrante." }),
   active: z.boolean(),
 });
+
+export const fundIdSchema = z.object({ fundId: z.uuid() });

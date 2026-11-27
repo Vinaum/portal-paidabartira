@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Comunicados" };
 
 export default async function AdminAnnouncementsPage({ searchParams }: PageProps<"/admin/comunicados">) {
   await requirePermission(PERMISSIONS.announcementsPublish);
-  const { publicado, apagado } = await searchParams;
+  const { publicado, excluido } = await searchParams;
   const announcements = await listAnnouncements(100);
   return (
     <div className="flex flex-col gap-6">
@@ -21,7 +21,7 @@ export default async function AdminAnnouncementsPage({ searchParams }: PageProps
         <ButtonLink href="/admin/comunicados/novo">Novo comunicado</ButtonLink>
       </div>
       {publicado === "1" ? <Notice tone="success">Comunicado publicado.</Notice> : null}
-      {apagado === "1" ? <Notice tone="success">Comunicado apagado.</Notice> : null}
+      {excluido === "1" ? <Notice tone="success">Comunicado excluído.</Notice> : null}
       {announcements.length === 0 ? (
         <Notice>Nenhum comunicado ainda.</Notice>
       ) : (

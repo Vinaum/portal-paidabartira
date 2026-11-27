@@ -25,6 +25,7 @@ export default async function AdminHomePage() {
   const canManageVacancies = member.permissions.includes(PERMISSIONS.vacanciesManage);
   const canPublish = member.permissions.includes(PERMISSIONS.announcementsPublish);
   const canModerate = member.permissions.includes(PERMISSIONS.storiesModerate);
+  const canManageForum = member.permissions.includes(PERMISSIONS.forumManage);
   const canSettings = member.permissions.includes(PERMISSIONS.settingsManage);
   const canManageStore = member.permissions.includes(PERMISSIONS.storeManage);
   const canManageMembers = member.permissions.includes(PERMISSIONS.membersManage);
@@ -124,6 +125,18 @@ export default async function AdminHomePage() {
           </div>
           <ButtonLink href="/admin/historias" variant="dark">
             Moderar histórias
+          </ButtonLink>
+        </Card>
+      ) : null}
+
+      {canManageForum ? (
+        <Card className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-semibold">Fórum</h2>
+            <p>Criar, ordenar e desativar categorias. A moderação é feita em cada tópico.</p>
+          </div>
+          <ButtonLink href="/admin/forum" variant="dark">
+            Categorias do fórum
           </ButtonLink>
         </Card>
       ) : null}

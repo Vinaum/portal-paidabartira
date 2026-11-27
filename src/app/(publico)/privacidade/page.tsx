@@ -29,9 +29,9 @@ export default function PrivacyPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-2xl font-semibold">O que mudou nesta versão</h2>
         <p>
-          Esta versão passa a cobrir as vagas para novos moradores: os dados de quem demonstra interesse numa vaga
-          (nome, e-mail, telefone, curso e mensagem), que ficam guardados por no máximo 90 dias. A versão anterior
-          cobriu a Associação, grupo de ex-moradores e agregados que apoia a república.
+          Esta versão passa a cobrir o Fórum: os tópicos, as respostas e as fotos que você publicar ali, e o registro
+          de até onde você já leu cada tópico, usado só para marcar o que é novidade. A versão anterior cobriu as vagas
+          para novos moradores, cujos dados de interessados ficam guardados por no máximo 90 dias.
         </p>
       </section>
 
@@ -75,6 +75,11 @@ export default function PrivacyPage() {
           <li>
             <strong>Histórias e comentários:</strong> o texto e até 4 fotos por história, e os comentários que você
             escrever. O seu nome de exibição aparece junto como autor.
+          </li>
+          <li>
+            <strong>Fórum:</strong> os tópicos e respostas que você escrever, com até 4 fotos por mensagem, e a data
+            em que você abriu cada tópico pela última vez (para marcar novidades). O seu nome de exibição aparece junto
+            como autor.
           </li>
           <li>
             <strong>Museu:</strong> as fotos que você enviar para os álbuns, com legenda opcional. Não há marcação
@@ -127,6 +132,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Histórias, comentários e agenda:</strong> só integrantes ativos. A moderação pode ocultar uma
             história; ela segue visível para quem a escreveu.
+          </li>
+          <li>
+            <strong>Fórum:</strong> só integrantes ativos. A moderação pode ocultar um tópico ou uma resposta; o
+            conteúdo segue visível para quem o escreveu. O registro do que você já leu só você vê.
           </li>
           <li>
             <strong>Museu:</strong> álbuns públicos podem ser vistos por qualquer pessoa, sem o nome de quem enviou
@@ -186,6 +195,10 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-6">
           <li>o perfil e tudo que está nele, incluindo foto, contatos, endereço, redes e aniversário;</li>
           <li>as suas histórias, as fotos delas e os seus comentários;</li>
+          <li>
+            as suas mensagens no Fórum e as fotos delas (os tópicos que você abriu continuam, sem a sua autoria e sem
+            a sua mensagem de abertura, para não apagar as respostas de outras pessoas);
+          </li>
           <li>as fotos que você enviou ao Museu (os álbuns que você criou continuam, sem a sua autoria);</li>
           <li>as suas respostas a eventos e a sua designação como responsável de caixinha ou da loja, se houver;</li>
           <li>os dados do pedido de acesso (nome, e-mail e telefone);</li>
@@ -237,7 +250,7 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <p className="rotulo text-sepia-escuro">Versão {POLICY_VERSION} · 15 de novembro de 2026</p>
+      <p className="rotulo text-sepia-escuro">Versão {POLICY_VERSION} · 26 de novembro de 2026</p>
     </article>
   );
 }

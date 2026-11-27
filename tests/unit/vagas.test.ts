@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { POLICY_VERSION } from "@/features/acesso/schemas";
@@ -59,6 +59,11 @@ describe("integração", () => {
   it("a permissão e a versão da política existem no banco", () => {
     expect(PERMISSIONS.vacanciesManage).toBe("vacancies.manage");
     expect(readFileSync("supabase/migrations/20261127000100_vacancies.sql", "utf8")).toContain("'vacancies.manage'");
-    expect(readFileSync("supabase/migrations/20261127000200_privacy_policy_v6.sql", "utf8")).toContain(`'${POLICY_VERSION}'`);
+    expect(readFileSync("supabase/migrations/20261127000200_privacy_policy_v6.sql", "utf8")).toContain("'2026-11-15.2'");
+    // A versão vigente precisa estar registrada em alguma migration.
+    const registered = readdirSync("supabase/migrations")
+      .filter((file) => file.includes("privacy_policy"))
+      .some((file) => readFileSync(`supabase/migrations/${file}`, "utf8").includes(`'${POLICY_VERSION}'`));
+    expect(registered).toBe(true);
   });
 });

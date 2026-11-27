@@ -259,3 +259,26 @@ Migration `20261127000100_vacancies.sql`.
 - **Risco aceito.** O limite de envios é global (não por IP): alguém pode esgotar os 30/h e impedir interessados reais por uma hora. Troque por Turnstile/CAPTCHA se virar problema.
 - Versão `2026-11-15.2` da política: vagas.
 
+
+## Fórum
+
+- Só integrantes ativos leem e escrevem; visitantes e contas suspensas não veem nada (RLS em
+  todas as tabelas `forum_*`).
+- Tópico nasce pela função `forum_create_topic`, junto com a mensagem de abertura; não há
+  `INSERT` direto em `forum_topics`. Resposta exige tópico visível e aberto (a moderação
+  responde mesmo em tópico fechado).
+- Autor edita o texto das próprias mensagens (fica marcado como editada) e o título do tópico;
+  apaga respostas próprias e o tópico enquanto ninguém mais respondeu. A abertura só sai junto
+  com o tópico.
+- `forum.moderate` (moderador e administrador) fixa, fecha e oculta tópicos e oculta ou apaga
+  respostas; conteúdo oculto continua visível ao autor. `forum.manage` (administrador) cuida
+  das categorias. Ações de moderação e exclusões por terceiros vão para a auditoria só com IDs.
+- Busca (`forum_topic_list`) roda com os direitos de quem chama, sem acento e sem diferenciar
+  maiúsculas, escapando os curingas do `LIKE`.
+- Novidades: `forum_reads` guarda só membro, tópico e a data da última leitura; cada pessoa lê
+  apenas as próprias linhas.
+- Fotos: bucket privado `forum-media`, sem política de storage; o servidor regrava em WebP e
+  entrega links assinados por 1 hora depois que a RLS libera a mensagem. O caminho começa pelo
+  ID da pessoa, e a exclusão de conta apaga a pasta.
+- Exclusão de conta: as mensagens da pessoa somem; o tópico que ela abriu fica sem autoria e
+  sem a abertura, para não apagar as respostas de outras pessoas (política v7).

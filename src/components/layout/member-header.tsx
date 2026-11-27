@@ -13,6 +13,7 @@ import { NavLink, NavMenu, type NavItem } from "./nav-menu";
 const COMMUNITY: NavItem[] = [
   { href: "/agenda", label: "Agenda" },
   { href: "/historias", label: "Histórias" },
+  { href: "/forum", label: "Fórum" },
   { href: "/museu", label: "Museu" },
   { href: "/diretorio", label: "Membros" },
 ];

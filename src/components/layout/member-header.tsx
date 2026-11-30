@@ -47,7 +47,7 @@ function initials(name: string) {
 /**
  * Menu das áreas restritas: barra lateral verde (no topo, em telas estreitas).
  * É o mesmo em todas as páginas para quem está logado; os atalhos dependem das permissões.
- * A classe `menu-integrantes` faz o conteúdo abrir espaço à esquerda (globals.css).
+ * Fica ao lado do conteúdo dentro de `AppFrame` (em telas largas), sem sobrepor a página.
  */
 export function MemberHeader({ member, area }: { member: CurrentMember; area: "membros" | "admin" }) {
   // A área da Associação só aparece para associados e para quem a gerencia.
@@ -56,7 +56,7 @@ export function MemberHeader({ member, area }: { member: CurrentMember; area: "m
       ? [...COMMUNITY, ASSOCIATION]
       : COMMUNITY;
   return (
-    <header className="menu-integrantes bg-verde text-papel lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-64 lg:flex-col lg:overflow-y-auto">
+    <header className="menu-integrantes bg-verde text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:self-start lg:overflow-y-auto">
       <SidebarFrame
         top={
           <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
@@ -73,7 +73,7 @@ export function MemberHeader({ member, area }: { member: CurrentMember; area: "m
                 </span>
               </span>
             </Link>
-            <span className="text-papel">
+            <span className="text-white">
               <Suspense fallback={<CartIcon level={0} />}>
                 <CartIndicator />
               </Suspense>

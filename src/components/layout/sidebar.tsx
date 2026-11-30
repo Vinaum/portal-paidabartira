@@ -17,7 +17,7 @@ export function SideLink({ href, children, exact = false }: { href: string; chil
       href={href}
       aria-current={current ? "page" : undefined}
       className={`flex min-h-10 items-center rounded-lg px-3 py-2 font-semibold transition-colors ${
-        current ? "bg-papel/15 text-papel" : "text-papel/85 hover:bg-papel/10 hover:text-papel"
+        current ? "bg-white/15 text-white" : "text-white/85 hover:bg-white/10 hover:text-white"
       }`}
     >
       {children}
@@ -44,7 +44,7 @@ export function SidebarFrame({ top, children }: { top: ReactNode; children: Reac
           aria-expanded={isOpen}
           aria-controls={panelId}
           onClick={() => setOpenedAt(isOpen ? null : pathname)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-verde-claro/60 px-3 font-bold text-papel hover:bg-papel/10 lg:hidden"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-verde-claro/60 px-3 font-bold text-white hover:bg-white/10 lg:hidden"
         >
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             {isOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}

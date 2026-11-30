@@ -38,7 +38,7 @@ function PublicNavFallback() {
 
 export function PublicHeader() {
   return (
-    <header className="border-b border-sepia bg-papel/80">
+    <header className="w-full basis-full border-b border-sepia bg-papel/80">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3 sm:px-6 lg:px-10">
         <Link href="/" className="flex shrink-0 items-center gap-3">
           <LogoSeal size={48} />
@@ -66,7 +66,7 @@ export function PublicHeader() {
 
 export function PublicFooter() {
   return (
-    <footer className="mt-16 bg-verde text-papel">
+    <footer className="mt-16 bg-verde text-white">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 sm:px-6 lg:px-10 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-display text-lg font-bold">
           República {site.name} · {foundedYear()}

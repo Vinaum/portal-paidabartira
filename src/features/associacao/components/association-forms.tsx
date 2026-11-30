@@ -73,7 +73,7 @@ export function DecideMemberForm({ memberId, options }: { memberId: string; opti
             name="status"
             value={option.status}
             className={`min-h-11 rounded-sm px-4 py-2 font-semibold ${
-              option.primary ? "bg-verde text-creme hover:bg-musgo" : "border border-campo hover:bg-papel"
+              option.primary ? "bg-verde text-white hover:bg-musgo" : "border border-campo hover:bg-papel"
             }`}
           >
             {option.label}
@@ -91,7 +91,7 @@ export function DecideDueForm({ dueId }: { dueId: string }) {
       <Feedback state={state} />
       <input type="hidden" name="dueId" value={dueId} />
       <div className="flex flex-wrap gap-2">
-        <button type="submit" name="confirm" value="yes" className="min-h-11 rounded-sm bg-verde px-4 py-2 font-semibold text-creme hover:bg-musgo">
+        <button type="submit" name="confirm" value="yes" className="min-h-11 rounded-sm bg-verde px-4 py-2 font-semibold text-white hover:bg-musgo">
           PIX recebido: confirmar
         </button>
         <button type="submit" name="confirm" value="no" className="min-h-11 rounded-sm border border-campo px-4 py-2 font-semibold hover:bg-papel">

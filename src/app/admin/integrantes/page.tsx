@@ -78,7 +78,7 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
         <div className="flex flex-wrap gap-3">
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center justify-center rounded-sm bg-verde px-5 py-2 font-semibold text-creme hover:bg-musgo"
+            className="inline-flex min-h-11 items-center justify-center rounded-sm bg-verde px-5 py-2 font-semibold text-white hover:bg-musgo"
           >
             Filtrar
           </button>

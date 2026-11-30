@@ -11,7 +11,7 @@
   /* Marca */
   --color-verde: #1f3d2b;
   --color-musgo: #4a6b4f;
-  --color-verde-claro: #a9c2b0; /* texto secundário sobre o verde (barra lateral) */
+  --color-verde-claro: #d3e0d6; /* texto secundário sobre o verde (barra lateral); o principal é branco */
   --color-mostarda: #c2963f;
   --color-mostarda-escuro: #7a5512; /* mostarda legível como texto */
   --color-vinho: #6b1f2a;
@@ -65,17 +65,7 @@ h3 {
 
 ::selection {
   background-color: var(--color-verde);
-  color: var(--color-creme);
-}
-
-/*
- * Com a barra lateral de integrantes (telas largas), o conteúdo abre espaço à
- * esquerda. Vale para qualquer página em que o menu de integrantes aparece.
- */
-@media (min-width: 64rem) {
-  body:has(.menu-integrantes) {
-    padding-left: 16rem;
-  }
+  color: #ffffff;
 }
 
 /* Divisória discreta entre blocos de uma página. */

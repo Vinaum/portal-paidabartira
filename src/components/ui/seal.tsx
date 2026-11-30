@@ -9,9 +9,9 @@ const tones: Record<SealTone, string> = {
 };
 
 const stampTones: Record<SealTone, string> = {
-  verde: "bg-verde text-papel",
-  preto: "bg-preto text-papel",
-  vinho: "bg-vinho text-papel",
+  verde: "bg-verde text-white",
+  preto: "bg-preto text-white",
+  vinho: "bg-vinho text-white",
 };
 
 /** Etiqueta de vínculo: categoria, papel e atributo fundador. */

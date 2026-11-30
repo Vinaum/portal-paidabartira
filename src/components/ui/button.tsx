@@ -9,11 +9,11 @@ const base =
   "transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-verde text-papel shadow-cartao hover:bg-musgo",
-  dark: "bg-preto text-papel shadow-cartao hover:bg-verde",
+  primary: "bg-verde text-white shadow-cartao hover:bg-musgo",
+  dark: "bg-preto text-white shadow-cartao hover:bg-verde",
   outline: "border border-campo bg-papel text-preto hover:border-verde hover:bg-creme",
   /** Botão discreto sobre fundo verde (barra lateral). */
-  sobreVerde: "border border-verde-claro/60 text-papel hover:bg-papel/10",
+  sobreVerde: "border border-verde-claro/60 text-white hover:bg-white/10",
 };
 
 export function buttonClass(variant: Variant = "primary", extra = ""): string {

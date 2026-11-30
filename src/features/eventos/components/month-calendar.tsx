@@ -76,14 +76,14 @@ export function MonthCalendar({
                         <a
                           href={`#dia-${date}`}
                           aria-label={`${dayLabel(date)}: ${total} ${total === 1 ? "item" : "itens"}`}
-                          className={`inline-flex size-7 items-center justify-center rounded-full text-sm font-semibold underline-offset-2 hover:underline ${isToday ? "bg-verde text-creme" : ""}`}
+                          className={`inline-flex size-7 items-center justify-center rounded-full text-sm font-semibold underline-offset-2 hover:underline ${isToday ? "bg-verde text-white" : ""}`}
                         >
                           {dayNumber}
                         </a>
                       ) : (
                         <span
                           aria-label={dayLabel(date)}
-                          className={`inline-flex size-7 items-center justify-center rounded-full text-sm ${isToday ? "bg-verde font-semibold text-creme" : ""}`}
+                          className={`inline-flex size-7 items-center justify-center rounded-full text-sm ${isToday ? "bg-verde font-semibold text-white" : ""}`}
                         >
                           {dayNumber}
                         </span>
@@ -91,7 +91,7 @@ export function MonthCalendar({
                       {total > 0 ? (
                         <span
                           aria-hidden="true"
-                          className="rounded-full bg-verde px-1.5 text-xs font-semibold text-creme md:hidden"
+                          className="rounded-full bg-verde px-1.5 text-xs font-semibold text-white md:hidden"
                         >
                           {total}
                         </span>
@@ -106,7 +106,7 @@ export function MonthCalendar({
                             className={`block truncate rounded-sm px-1 text-xs leading-5 hover:brightness-95 ${
                               event.status === "cancelled"
                                 ? "bg-sepia/30 text-sepia-escuro line-through"
-                                : "bg-verde text-creme"
+                                : "bg-verde text-white"
                             }`}
                           >
                             {time && !continues ? (

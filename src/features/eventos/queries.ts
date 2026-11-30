@@ -44,6 +44,24 @@ export async function listEvents(options: { scope: Scope; publicOnly?: boolean; 
   return z.array(eventSchema).parse(data ?? []);
 }
 
+/**
+ * Eventos que acontecem (ao menos em parte) entre dois instantes, para o
+ * calendário. Rascunhos ficam de fora; cancelados aparecem riscados.
+ */
+export async function listEventsBetween(fromIso: string, toIso: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("events")
+    .select(COLUMNS)
+    .in("status", ["published", "cancelled"])
+    .lt("starts_at", toIso)
+    .or(`ends_at.gte.${fromIso},and(ends_at.is.null,starts_at.gte.${fromIso})`)
+    .order("starts_at", { ascending: true })
+    .limit(300);
+  if (error) throw new Error(`Falha ao listar eventos do mês: ${error.message}`);
+  return z.array(eventSchema).parse(data ?? []);
+}
+
 export async function getEvent(id: string): Promise<EventRow | null> {
   if (!z.uuid().safeParse(id).success) return null;
   const supabase = await createClient();

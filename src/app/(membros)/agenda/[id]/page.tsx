@@ -10,7 +10,7 @@ import { EventFlyer } from "@/features/eventos/components/event-flyer";
 import { RsvpForm } from "@/features/eventos/components/rsvp-form";
 import { countGoing, getAttendees, getEvent, getMyRsvp } from "@/features/eventos/queries";
 import { RSVP_LABELS } from "@/features/eventos/schemas";
-import { formatEventWhen, isPast } from "@/features/eventos/time";
+import { formatEventWhen, isPast, toLocalInput } from "@/features/eventos/time";
 import { requireActiveMember } from "@/lib/auth/session";
 import { PERMISSIONS } from "@/lib/permissions";
 
@@ -32,7 +32,7 @@ export default async function EventPage({ params }: PageProps<"/agenda/[id]">) {
   return (
     <div className="flex flex-col gap-6">
       <p>
-        <Link href="/agenda" className="font-semibold underline">
+        <Link href={`/agenda?mes=${toLocalInput(event.starts_at).slice(0, 7)}`} className="font-semibold underline">
           ← Agenda
         </Link>
       </p>

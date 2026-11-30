@@ -19,7 +19,7 @@ export default async function AssociatesPage() {
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {associates.map((associate) => (
-            <li key={associate.member_id} className="flex items-baseline justify-between gap-3 rounded-sm border border-sepia bg-papel p-3">
+            <li key={associate.member_id} className="flex items-baseline justify-between gap-3 rounded-2xl border border-sepia bg-papel p-3">
               <Link href={`/diretorio/${associate.member_id}`} className="font-semibold underline-offset-4 hover:underline">
                 {associate.display_name}
               </Link>

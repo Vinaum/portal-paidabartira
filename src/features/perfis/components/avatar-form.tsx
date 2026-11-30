@@ -70,7 +70,7 @@ export function AvatarForm({ name, photoUrl }: { name: string; photoUrl: string 
               accept="image/jpeg,image/png,image/webp"
               onChange={onChange}
               aria-describedby="photo-dica"
-              className="block w-full min-h-11 rounded-sm border-2 border-sepia bg-creme px-3 py-2"
+              className="block w-full min-h-11 rounded-xl border border-campo bg-papel px-3 py-2"
             />
             <p id="photo-dica" className="mt-1 text-sm text-sepia-escuro">
               JPEG, PNG ou WebP. A foto é recortada em quadrado e a localização da câmera é descartada.

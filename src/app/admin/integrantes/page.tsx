@@ -102,7 +102,7 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
             <li key={member.member_id}>
               <Link
                 href={`/admin/integrantes/${member.member_id}`}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-sepia bg-papel p-4 hover:border-preto"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sepia bg-papel p-4 hover:border-campo"
               >
                 <span>
                   <span className="block text-lg font-semibold">{member.display_name}</span>

@@ -31,7 +31,7 @@ export async function ProfileChecklist({ memberId }: { memberId: string }) {
         aria-valuemin={0}
         aria-valuemax={total}
         aria-label="Perfil completo"
-        className="h-3 w-full overflow-hidden rounded-sm border-2 border-sepia bg-creme"
+        className="h-3 w-full overflow-hidden rounded-sm border border-sepia bg-creme"
       >
         <div className="h-full bg-verde" style={{ width: `${Math.round((done / total) * 100)}%` }} />
       </div>

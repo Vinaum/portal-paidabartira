@@ -90,7 +90,7 @@ export function NavMenu({
       {isOpen ? (
         <ul
           id={panelId}
-          className={`absolute top-full z-20 mt-2 flex min-w-48 flex-col gap-1 rounded-sm border-2 border-preto bg-creme p-2 text-preto shadow-lg ${
+          className={`absolute top-full z-20 mt-2 flex min-w-48 flex-col gap-1 rounded-2xl border border-sepia bg-papel p-2 text-preto shadow-foto ${
             align === "right" ? "right-0" : "left-0"
           }`}
         >
@@ -101,7 +101,7 @@ export function NavMenu({
                 <Link
                   href={item.href}
                   aria-current={current ? "page" : undefined}
-                  className={`block rounded-sm px-3 py-2 font-semibold hover:bg-papel ${current ? "bg-papel underline" : ""}`}
+                  className={`block rounded-lg px-3 py-2 font-semibold hover:bg-creme ${current ? "bg-creme text-verde" : ""}`}
                   onClick={() => setOpen(false)}
                 >
                   {item.label}
@@ -109,7 +109,7 @@ export function NavMenu({
               </li>
             );
           })}
-          {children ? <li className="border-t border-sepia pt-2">{children}</li> : null}
+          {children ? <li className="mt-1 border-t border-sepia pt-2">{children}</li> : null}
         </ul>
       ) : null}
     </div>

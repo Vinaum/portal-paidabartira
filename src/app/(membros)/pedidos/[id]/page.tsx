@@ -68,7 +68,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/pe
             <p>A loja ainda não tem PIX configurado. A tesouraria vai combinar o pagamento com você.</p>
           )}
           {order.payment_instructions ? (
-            <p className="rounded-sm border-2 border-dashed border-sepia bg-creme p-3 whitespace-pre-line">
+            <p className="rounded-sm border border-dashed border-campo bg-creme p-3 whitespace-pre-line">
               Orientações: {order.payment_instructions}
             </p>
           ) : null}

@@ -134,7 +134,7 @@ export function InviteLinkPanel({ invitePath, fullName, phone }: { invitePath: s
   const inviteUrl = typeof window !== "undefined" ? window.location.origin + invitePath : invitePath;
   const hasNumber = whatsappNumber(phone) !== null;
   return (
-    <div className="flex flex-col gap-3 rounded-sm border-2 border-verde bg-creme p-4">
+    <div className="flex flex-col gap-3 rounded-sm border border-verde bg-creme p-4">
       <a
         href={whatsappUrl(phone, inviteMessage(fullName, inviteUrl))}
         target="_blank"
@@ -151,7 +151,7 @@ export function InviteLinkPanel({ invitePath, fullName, phone }: { invitePath: s
         readOnly
         value={inviteUrl}
         onFocus={(event) => event.currentTarget.select()}
-        className="block min-h-11 w-full rounded-sm border-2 border-sepia bg-creme px-3 py-2 font-mono text-sm"
+        className="block min-h-11 w-full rounded-xl border border-campo bg-papel px-3 py-2 font-mono text-sm"
       />
       <div className="flex items-center gap-3">
         <Button

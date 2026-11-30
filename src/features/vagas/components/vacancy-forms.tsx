@@ -89,7 +89,7 @@ export function InterestActions({ interestId, status }: { interestId: string; st
       <form action={formAction} className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="interestId" value={interestId} />
         {INTEREST_STATUSES.filter((option) => option !== status).map((option) => (
-          <button key={option} type="submit" name="status" value={option} className="min-h-11 rounded-sm border-2 border-preto px-3 py-2 text-sm font-semibold hover:bg-papel">
+          <button key={option} type="submit" name="status" value={option} className="min-h-11 rounded-sm border border-campo px-3 py-2 text-sm font-semibold hover:bg-papel">
             Marcar como {INTEREST_STATUS_LABELS[option].toLowerCase()}
           </button>
         ))}

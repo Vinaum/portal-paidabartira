@@ -31,7 +31,7 @@ export function CartLink({ count }: { count: number }) {
       {count > 0 ? (
         <span
           aria-hidden="true"
-          className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-preto bg-creme px-1 text-xs font-bold text-preto"
+          className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-mostarda px-1 text-xs font-bold text-preto"
         >
           {count > 99 ? "99+" : count}
         </span>

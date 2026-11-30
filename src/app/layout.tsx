@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 
-import "@fontsource-variable/fraunces/full.css";
-import "@fontsource-variable/source-sans-3/index.css";
-import "@fontsource/courier-prime/400.css";
-import "@fontsource/courier-prime/700.css";
+import "@fontsource-variable/manrope/index.css";
 import "./globals.css";
 
 import { site } from "@/config/site";

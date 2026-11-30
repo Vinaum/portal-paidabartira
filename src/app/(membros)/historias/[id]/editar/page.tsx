@@ -43,7 +43,7 @@ export default async function EditStoryPage({ params, searchParams }: PageProps<
           <ul className="grid gap-4 sm:grid-cols-2">
             {story.photos.map((photo) => (
               <li key={photo.id} className="flex flex-col gap-2">
-                {photo.url ? <img src={photo.url} alt="" className="w-full rounded-sm border-2 border-sepia" /> : null}
+                {photo.url ? <img src={photo.url} alt="" className="w-full rounded-sm border border-sepia" /> : null}
                 <RemovePhotoForm storyId={story.id} photoId={photo.id} />
               </li>
             ))}

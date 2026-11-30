@@ -78,7 +78,7 @@ export default async function FundPage({ params }: PageProps<"/financeiro/[id]">
         ) : (
           <ul className="flex flex-col gap-2">
             {expenses.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-baseline justify-between gap-2 rounded-sm border border-sepia bg-papel p-3">
+              <li key={row.id} className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-sepia bg-papel p-3">
                 <span>
                   <span className="rotulo mr-2 text-sepia-escuro">{formatDay(row.occurred_on)}</span>
                   {row.category ? <strong className="mr-2">{row.category}</strong> : null}

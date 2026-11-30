@@ -32,6 +32,11 @@ const textPairs: [string, string][] = [
   ["sepia-escuro", "papel"],
   ["vinho", "creme"],
   ["vinho", "papel"],
+  ["mostarda-escuro", "creme"],
+  ["mostarda-escuro", "papel"],
+  ["verde-claro", "verde"],
+  ["papel", "verde"],
+  ["papel", "musgo"],
 ];
 
 describe("contraste da paleta (WCAG AA, texto normal >= 4.5)", () => {
@@ -45,7 +50,8 @@ describe("contraste da paleta (WCAG AA, texto normal >= 4.5)", () => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("bordas de campo (sépia) têm contraste >= 3 sobre o fundo", () => {
-    expect(contrast("sepia", "creme")).toBeGreaterThanOrEqual(3);
+  it("bordas de campo têm contraste >= 3 sobre o fundo e sobre o papel", () => {
+    expect(contrast("campo", "creme")).toBeGreaterThanOrEqual(3);
+    expect(contrast("campo", "papel")).toBeGreaterThanOrEqual(3);
   });
 });

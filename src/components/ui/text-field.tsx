@@ -24,9 +24,9 @@ export function TextField({ name, label, hint, error, className, ...props }: Tex
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={
-          "block min-h-11 w-full rounded-sm border-2 bg-creme px-3 py-2 text-preto " +
+          "block min-h-11 w-full rounded-xl border bg-papel px-3 py-2 text-preto " +
           "placeholder:text-sepia-escuro " +
-          (error ? "border-vinho" : "border-sepia focus:border-verde")
+          (error ? "border-vinho" : "border-campo focus:border-verde")
         }
         {...props}
       />

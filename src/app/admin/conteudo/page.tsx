@@ -19,7 +19,7 @@ export default async function AdminContentPage() {
       <Card className="flex flex-col gap-4">
         <h2 className="text-2xl font-semibold">Foto da casa</h2>
         {content.housePhotoUrl ? (
-          <img src={content.housePhotoUrl} alt="Foto da casa atual" className="max-w-sm rounded-sm border-2 border-sepia" />
+          <img src={content.housePhotoUrl} alt="Foto da casa atual" className="max-w-sm rounded-sm border border-sepia" />
         ) : (
           <p>Nenhuma foto enviada.</p>
         )}

@@ -100,7 +100,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
         <h2 id="participantes" className="text-2xl font-semibold">
           Participantes ({group.participants.length})
         </h2>
-        <ul className="flex flex-col divide-y divide-sepia rounded-sm border border-sepia bg-papel">
+        <ul className="flex flex-col divide-y divide-sepia rounded-2xl border border-sepia bg-papel">
           {group.participants.map((participant) => (
             <li key={participant.memberId} className="flex flex-wrap items-center justify-between gap-3 p-3">
               <span className="flex flex-wrap items-center gap-2">
@@ -137,7 +137,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
                 type="search"
                 defaultValue={search}
                 maxLength={60}
-                className="block min-h-11 w-64 rounded-sm border-2 border-sepia bg-creme px-3 py-2 text-preto focus:border-verde"
+                className="block min-h-11 w-64 rounded-xl border border-campo bg-papel px-3 py-2 text-preto focus:border-verde"
               />
             </div>
             <button type="submit" className={buttonClass("outline")}>

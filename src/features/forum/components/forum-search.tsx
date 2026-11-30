@@ -14,7 +14,7 @@ export function ForumSearch({ defaultValue }: { defaultValue: string }) {
           type="search"
           maxLength={80}
           defaultValue={defaultValue}
-          className="block min-h-11 w-64 rounded-sm border-2 border-sepia bg-creme px-3 py-2 text-preto focus:border-verde"
+          className="block min-h-11 w-64 rounded-xl border border-campo bg-papel px-3 py-2 text-preto focus:border-verde"
         />
       </div>
       <button type="submit" className={buttonClass("outline")}>

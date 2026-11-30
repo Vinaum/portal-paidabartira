@@ -52,7 +52,7 @@ export function CartQuantityForm({ productId, size, quantity }: { productId: str
       <input type="hidden" name="size" value={size} />
       <label className="flex flex-col text-sm font-semibold">
         Qtd.
-        <input name="quantity" type="number" min={1} max={20} defaultValue={quantity} className="w-20 rounded-sm border-2 border-preto bg-white px-2 py-1 font-normal" />
+        <input name="quantity" type="number" min={1} max={20} defaultValue={quantity} className="w-20 rounded-sm border border-campo bg-white px-2 py-1 font-normal" />
       </label>
       {state.fieldErrors?.quantity ? <span className="text-sm font-semibold text-vinho">{state.fieldErrors.quantity}</span> : null}
       <SubmitButton variant="outline" pendingLabel="…">

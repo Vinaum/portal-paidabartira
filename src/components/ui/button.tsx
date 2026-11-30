@@ -1,16 +1,19 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
-type Variant = "primary" | "dark" | "outline";
+export type ButtonVariant = "primary" | "dark" | "outline" | "sobreVerde";
+type Variant = ButtonVariant;
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-5 py-2 font-semibold " +
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2 font-bold " +
   "transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-verde text-creme hover:bg-musgo",
-  dark: "bg-preto text-creme hover:bg-verde",
-  outline: "border-2 border-preto text-preto hover:bg-preto hover:text-creme",
+  primary: "bg-verde text-papel shadow-cartao hover:bg-musgo",
+  dark: "bg-preto text-papel shadow-cartao hover:bg-verde",
+  outline: "border border-campo bg-papel text-preto hover:border-verde hover:bg-creme",
+  /** Botão discreto sobre fundo verde (barra lateral). */
+  sobreVerde: "border border-verde-claro/60 text-papel hover:bg-papel/10",
 };
 
 export function buttonClass(variant: Variant = "primary", extra = ""): string {

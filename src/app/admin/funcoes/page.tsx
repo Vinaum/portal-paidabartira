@@ -52,7 +52,7 @@ export default async function RolesPage({ searchParams }: PageProps<"/admin/func
             {current.length === 0 ? (
               <Notice>Nenhuma função atribuída.</Notice>
             ) : (
-              <ul className="flex flex-col divide-y divide-sepia rounded-sm border border-sepia bg-papel">
+              <ul className="flex flex-col divide-y divide-sepia rounded-2xl border border-sepia bg-papel">
                 {current.map((row) => {
                   const label = `${roleLabel.get(row.roleKey) ?? row.roleKey} de ${row.memberName}`;
                   return (
@@ -104,7 +104,7 @@ export default async function RolesPage({ searchParams }: PageProps<"/admin/func
               type="search"
               defaultValue={search}
               maxLength={60}
-              className="block min-h-11 w-64 rounded-sm border-2 border-sepia bg-creme px-3 py-2 text-preto focus:border-verde"
+              className="block min-h-11 w-64 rounded-xl border border-campo bg-papel px-3 py-2 text-preto focus:border-verde"
             />
           </div>
           <button type="submit" className={buttonClass("outline")}>

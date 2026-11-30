@@ -14,7 +14,7 @@ export function MemberCard({ entry }: { entry: DirectoryEntry }) {
   const periods = entry.periods.map((period) => formatPeriodYears(period.started_on, period.ended_on)).join(", ");
 
   return (
-    <li className="flex gap-4 rounded-sm border border-sepia bg-papel p-4">
+    <li className="flex gap-4 rounded-2xl border border-sepia bg-papel p-4">
       <MemberPhoto url={entry.photoUrl} name={entry.display_name} size={80} />
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="text-xl font-semibold leading-tight">

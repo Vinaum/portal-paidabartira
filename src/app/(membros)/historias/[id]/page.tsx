@@ -55,7 +55,7 @@ export default async function StoryPage({ params }: PageProps<"/historias/[id]">
             {story.photos.map((photo) =>
               photo.url ? (
                 <li key={photo.id}>
-                  <img src={photo.url} alt={`Foto da história “${story.title}”`} loading="lazy" className="w-full rounded-sm border-2 border-sepia" />
+                  <img src={photo.url} alt={`Foto da história “${story.title}”`} loading="lazy" className="w-full rounded-sm border border-sepia" />
                 </li>
               ) : null,
             )}
@@ -70,7 +70,7 @@ export default async function StoryPage({ params }: PageProps<"/historias/[id]">
         {comments.length === 0 ? <p>Ninguém comentou ainda.</p> : null}
         <ul className="flex flex-col gap-2">
           {comments.map((comment) => (
-            <li key={comment.id} className="flex flex-wrap items-baseline justify-between gap-2 rounded-sm border border-sepia bg-papel p-3">
+            <li key={comment.id} className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-sepia bg-papel p-3">
               <span>
                 <strong>{comment.authorName}</strong>: <span className="whitespace-pre-line">{comment.body}</span>
               </span>

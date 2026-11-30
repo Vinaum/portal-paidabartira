@@ -1,8 +1,8 @@
 import type { ComponentProps, ReactNode } from "react";
 
 const controlBase =
-  "block w-full rounded-sm border-2 bg-creme px-3 py-2 text-preto placeholder:text-sepia-escuro ";
-const controlTone = (error?: string) => (error ? "border-vinho" : "border-sepia focus:border-verde");
+  "block w-full rounded-xl border bg-papel px-3 py-2 text-preto placeholder:text-sepia-escuro ";
+const controlTone = (error?: string) => (error ? "border-vinho" : "border-campo focus:border-verde");
 
 function describedBy(name: string, hint?: string, error?: string) {
   return [hint ? `${name}-dica` : null, error ? `${name}-erro` : null].filter(Boolean).join(" ") || undefined;

@@ -9,9 +9,9 @@ export function AlbumCard({ album }: { album: AlbumSummary }) {
   return (
     <Card className="flex h-full flex-col gap-3">
       {album.coverUrl ? (
-        <img src={album.coverUrl} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-sm border-2 border-sepia object-cover" />
+        <img src={album.coverUrl} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-sm border border-sepia object-cover" />
       ) : (
-        <div className="flex aspect-[4/3] w-full items-center justify-center rounded-sm border-2 border-dashed border-sepia text-sepia-escuro">
+        <div className="flex aspect-[4/3] w-full items-center justify-center rounded-sm border border-dashed border-campo text-sepia-escuro">
           Sem fotos ainda
         </div>
       )}

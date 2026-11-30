@@ -19,7 +19,7 @@ export default function ConfirmPage() {
         <LogoSeal size={88} />
         <span className="font-display text-2xl font-bold">{site.name}</span>
       </Link>
-      <div className="flex flex-col gap-4 rounded-sm border border-sepia bg-papel p-6">
+      <div className="flex flex-col gap-4 rounded-2xl border border-sepia bg-papel p-6">
         <h1 className="text-3xl font-semibold">Confirmar acesso</h1>
         <Suspense fallback={<p>Lendo o link…</p>}>
           <ConfirmLinkForm />

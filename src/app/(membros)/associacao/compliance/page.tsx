@@ -96,7 +96,7 @@ export default async function AssociationCompliancePage() {
           Calendário de obrigações
         </h2>
         {pending.length === 0 ? <Notice>Nenhuma obrigação pendente.</Notice> : null}
-        <ul className="flex flex-col divide-y divide-sepia rounded-sm border border-sepia bg-papel">
+        <ul className="flex flex-col divide-y divide-sepia rounded-2xl border border-sepia bg-papel">
           {pending.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
               <span>

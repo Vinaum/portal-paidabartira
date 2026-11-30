@@ -1,27 +1,40 @@
 @import "tailwindcss";
 
 /*
- * Identidade visual "anuário da Paidabartira".
+ * Identidade visual da Paidabartira: verde da república sobre creme, tipografia
+ * sem serifa (Manrope), superfícies claras com cantos arredondados.
  * Este bloco é a ÚNICA fonte de cores e fontes do projeto. Os componentes
- * usam as classes geradas (bg-verde, text-preto, font-display...).
+ * usam as classes geradas (bg-verde, text-preto, border-sepia...).
  * tests/unit/contrast.test.ts lê este arquivo e confere o contraste WCAG AA.
  */
 @theme {
+  /* Marca */
   --color-verde: #1f3d2b;
   --color-musgo: #4a6b4f;
-  --color-preto: #141414;
-  --color-creme: #f4ecd8;
-  --color-papel: #e6d9bc;
-  --color-sepia: #8a6f4d;
-  --color-sepia-escuro: #5e4a30;
+  --color-verde-claro: #a9c2b0; /* texto secundário sobre o verde (barra lateral) */
   --color-mostarda: #c2963f;
+  --color-mostarda-escuro: #7a5512; /* mostarda legível como texto */
   --color-vinho: #6b1f2a;
+  --color-preto: #141414;
 
-  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
-  --font-sans: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Courier Prime", "Courier New", monospace;
+  /* Fundo e superfícies */
+  --color-creme: #f4ecd8; /* fundo das páginas */
+  --color-papel: #fcf8ef; /* cartões, campos e painéis sobre o creme */
 
-  --shadow-foto: 0 1px 2px rgb(20 20 20 / 0.18), 0 6px 14px rgb(20 20 20 / 0.1);
+  /* Linhas e texto secundário */
+  --color-sepia: #ddd0b3; /* divisórias e bordas de cartão (decorativas) */
+  --color-campo: #8a7a5c; /* borda de campos de formulário (contraste >= 3) */
+  --color-sepia-escuro: #5c5141; /* texto secundário */
+
+  --font-display: "Manrope Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Manrope Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* rounded-sm, usado em botões, campos e listas, vira um canto suave. */
+  --radius-sm: 0.625rem;
+
+  --shadow-foto: 0 1px 2px rgb(20 20 20 / 0.08), 0 8px 24px rgb(20 20 20 / 0.08);
+  --shadow-cartao: 0 1px 2px rgb(60 45 20 / 0.06);
 }
 
 html {
@@ -31,20 +44,18 @@ html {
 body {
   color: var(--color-preto);
   font-family: var(--font-sans);
-  font-size: 1.0625rem;
+  font-size: 1rem;
   line-height: 1.6;
-  /* Grão de papel muito sutil, só no fundo da página. */
   background-color: var(--color-creme);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.37 0 0 0 0 0.29 0 0 0 0 0.19 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-variation-settings: "SOFT" 50, "WONK" 1;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 :focus-visible {
@@ -57,16 +68,27 @@ h3 {
   color: var(--color-creme);
 }
 
-/* Fio duplo editorial, usado em cabeçalhos de seção e no rodapé. */
-@utility fio-duplo {
-  border-top: 3px double var(--color-preto);
+/*
+ * Com a barra lateral de integrantes (telas largas), o conteúdo abre espaço à
+ * esquerda. Vale para qualquer página em que o menu de integrantes aparece.
+ */
+@media (min-width: 64rem) {
+  body:has(.menu-integrantes) {
+    padding-left: 16rem;
+  }
 }
 
-/* Rótulo datilografado: datas, legendas e carimbos. */
+/* Divisória discreta entre blocos de uma página. */
+@utility fio-duplo {
+  border-top: 1px solid var(--color-sepia);
+}
+
+/* Rótulo: datas, legendas e etiquetas curtas, em caixa alta. */
 @utility rotulo {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.08em;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 

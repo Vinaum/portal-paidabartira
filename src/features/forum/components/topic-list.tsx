@@ -15,7 +15,7 @@ export function TopicList({
   categoryNames?: Map<string, string>;
 }) {
   return (
-    <ul className="flex flex-col divide-y divide-sepia rounded-sm border border-sepia bg-papel">
+    <ul className="flex flex-col divide-y divide-sepia rounded-2xl border border-sepia bg-papel">
       {topics.map((topic) => (
         <li key={topic.id} className="flex flex-col gap-1 p-4">
           <div className="flex flex-wrap items-center gap-2">

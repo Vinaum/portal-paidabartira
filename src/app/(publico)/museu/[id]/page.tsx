@@ -79,7 +79,7 @@ async function Album({
                   src={photo.url}
                   alt={photo.caption ?? `Foto do álbum “${album.title}”`}
                   loading="lazy"
-                  className="w-full rounded-sm border-2 border-sepia"
+                  className="w-full rounded-sm border border-sepia"
                 />
               ) : null}
               {photo.caption ? <p className="text-sm">{photo.caption}</p> : null}

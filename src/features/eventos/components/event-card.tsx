@@ -14,7 +14,7 @@ export function EventCard({ event, href, showStatus = false }: { event: EventRow
     <>
       <span
         aria-hidden="true"
-        className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-sm border-2 border-sepia bg-creme font-display"
+        className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-sm border border-sepia bg-creme font-display"
       >
         <span className="text-2xl font-bold leading-none">{day}</span>
         <span className="rotulo text-sepia-escuro">{month}</span>
@@ -33,9 +33,9 @@ export function EventCard({ event, href, showStatus = false }: { event: EventRow
       </span>
     </>
   );
-  const className = "flex gap-4 rounded-sm border border-sepia bg-papel p-4";
+  const className = "flex gap-4 rounded-2xl border border-sepia bg-papel p-4";
   return href ? (
-    <Link href={href} className={`${className} hover:border-preto`}>
+    <Link href={href} className={`${className} hover:border-campo`}>
       {body}
     </Link>
   ) : (

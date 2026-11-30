@@ -29,7 +29,7 @@ export default async function PollsPage() {
     <ul className="flex flex-col gap-3">
       {items.map((poll) => (
         <li key={poll.id}>
-          <Link href={`/associacao/votacoes/${poll.id}`} className="flex flex-col gap-1 rounded-sm border border-sepia bg-papel p-4 hover:border-preto">
+          <Link href={`/associacao/votacoes/${poll.id}`} className="flex flex-col gap-1 rounded-2xl border border-sepia bg-papel p-4 hover:border-campo">
             <span className="flex flex-wrap items-center gap-2">
               <Stamp tone={poll.state === "aberta" ? "verde" : poll.state === "cancelada" ? "vinho" : "preto"}>
                 {STATE_LABELS[poll.state]}

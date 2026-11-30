@@ -2,7 +2,7 @@
 
 import { useFormStatus } from "react-dom";
 
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonVariant } from "@/components/ui/button";
 
 export function SubmitButton({
   children,
@@ -12,7 +12,7 @@ export function SubmitButton({
 }: {
   children: string;
   pendingLabel?: string;
-  variant?: "primary" | "dark" | "outline";
+  variant?: ButtonVariant;
   ariaLabel?: string;
 }) {
   const { pending } = useFormStatus();

@@ -55,7 +55,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/admin/s
             <li key={request.id}>
               <Link
                 href={`/admin/solicitacoes/${request.id}`}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-sepia bg-papel p-4 hover:border-preto"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sepia bg-papel p-4 hover:border-campo"
               >
                 <span>
                   <span className="block text-lg font-semibold">{request.full_name}</span>

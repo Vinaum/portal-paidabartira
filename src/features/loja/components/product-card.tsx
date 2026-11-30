@@ -13,13 +13,13 @@ export function ProductPhoto({ product, size = 160 }: { product: Product; size?:
       src={product.photoUrl}
       alt={product.name}
       loading="lazy"
-      className="shrink-0 rounded-sm border-2 border-sepia object-cover"
+      className="shrink-0 rounded-sm border border-sepia object-cover"
       style={{ width: size, height: size }}
     />
   ) : (
     <div
       aria-hidden="true"
-      className="flex shrink-0 items-center justify-center rounded-sm border-2 border-dashed border-sepia bg-creme text-sepia-escuro"
+      className="flex shrink-0 items-center justify-center rounded-sm border border-dashed border-campo bg-creme text-sepia-escuro"
       style={{ width: size, height: size }}
     >
       sem foto

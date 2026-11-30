@@ -51,7 +51,7 @@ export default async function CartPage() {
                 <Card className="flex flex-col gap-3">
                   <div className="flex flex-wrap items-start gap-4">
                     {product?.photoUrl ? (
-                      <img src={product.photoUrl} alt="" width={72} height={72} className="h-[72px] w-[72px] rounded-sm border-2 border-sepia object-cover" />
+                      <img src={product.photoUrl} alt="" width={72} height={72} className="h-[72px] w-[72px] rounded-sm border border-sepia object-cover" />
                     ) : null}
                     <div className="min-w-0 flex-1">
                       <h2 className="text-xl font-semibold">

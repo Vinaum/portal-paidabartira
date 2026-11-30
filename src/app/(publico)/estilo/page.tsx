@@ -16,13 +16,16 @@ export const metadata: Metadata = {
 
 const palette = [
   { name: "Verde Paidabartira", token: "verde", className: "bg-verde", hex: "#1F3D2B" },
-  { name: "Preto", token: "preto", className: "bg-preto", hex: "#141414" },
   { name: "Verde-musgo", token: "musgo", className: "bg-musgo", hex: "#4A6B4F" },
-  { name: "Creme", token: "creme", className: "bg-creme", hex: "#F4ECD8" },
-  { name: "Papel envelhecido", token: "papel", className: "bg-papel", hex: "#E6D9BC" },
-  { name: "Sépia", token: "sepia", className: "bg-sepia", hex: "#8A6F4D" },
-  { name: "Sépia escuro (texto)", token: "sepia-escuro", className: "bg-sepia-escuro", hex: "#5E4A30" },
+  { name: "Verde-claro (sobre o verde)", token: "verde-claro", className: "bg-verde-claro", hex: "#A9C2B0" },
+  { name: "Preto", token: "preto", className: "bg-preto", hex: "#141414" },
+  { name: "Creme (fundo)", token: "creme", className: "bg-creme", hex: "#F4ECD8" },
+  { name: "Papel (superfícies)", token: "papel", className: "bg-papel", hex: "#FCF8EF" },
+  { name: "Sépia (divisórias)", token: "sepia", className: "bg-sepia", hex: "#DDD0B3" },
+  { name: "Campo (bordas de formulário)", token: "campo", className: "bg-campo", hex: "#8A7A5C" },
+  { name: "Sépia escuro (texto)", token: "sepia-escuro", className: "bg-sepia-escuro", hex: "#5C5141" },
   { name: "Mostarda", token: "mostarda", className: "bg-mostarda", hex: "#C2963F" },
+  { name: "Mostarda escuro (texto)", token: "mostarda-escuro", className: "bg-mostarda-escuro", hex: "#7A5512" },
   { name: "Vinho (alertas)", token: "vinho", className: "bg-vinho", hex: "#6B1F2A" },
 ];
 
@@ -36,7 +39,7 @@ export default function StyleGuidePage() {
         <SectionHeading number="01" title="Paleta" />
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {palette.map((color) => (
-            <li key={color.token} className="border border-sepia bg-creme">
+            <li key={color.token} className="overflow-hidden rounded-2xl border border-sepia bg-papel">
               <div className={`h-20 ${color.className}`} />
               <div className="p-2">
                 <p className="font-semibold">{color.name}</p>
@@ -49,13 +52,13 @@ export default function StyleGuidePage() {
 
       <section className="flex flex-col gap-4">
         <SectionHeading number="02" title="Tipografia" />
-        <p className="font-display text-4xl font-bold">Fraunces para títulos</p>
-        <p>Source Sans 3 para o texto corrido e a interface, com boa leitura em telas pequenas.</p>
-        <p className="rotulo">Courier Prime · datas, legendas e carimbos</p>
+        <p className="font-display text-4xl font-bold tracking-tight">Manrope para títulos</p>
+        <p>Manrope também no texto corrido e na interface, com boa leitura em telas pequenas.</p>
+        <p className="rotulo text-sepia-escuro">Rótulo · datas, legendas e etiquetas</p>
       </section>
 
       <section className="flex flex-col gap-4">
-        <SectionHeading number="03" title="Logotipo, selos e carimbos" />
+        <SectionHeading number="03" title="Logotipo e etiquetas" />
         <div className="flex flex-wrap items-center gap-6">
           <LogoSeal size={120} />
           <Seal>Atual morador</Seal>
@@ -85,7 +88,7 @@ export default function StyleGuidePage() {
         <div className="grid gap-6 md:grid-cols-2">
           <Card>
             <h3 className="text-xl font-semibold">Cartão</h3>
-            <p className="mt-2">Superfície de papel para agrupar conteúdo.</p>
+            <p className="mt-2">Superfície clara para agrupar conteúdo.</p>
           </Card>
           <div className="flex flex-col gap-3">
             <Notice>Aviso informativo.</Notice>

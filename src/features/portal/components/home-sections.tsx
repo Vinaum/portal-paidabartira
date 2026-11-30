@@ -45,7 +45,7 @@ export async function HousePeople() {
           [stats.formerResidents, "já moraram"],
           [stats.founders, "fundadores"],
         ].map(([value, label]) => (
-          <li key={label} className="rounded-sm border-2 border-sepia bg-papel p-4 text-center">
+          <li key={label} className="rounded-2xl border border-sepia bg-papel p-4 text-center">
             <p className="font-display text-4xl font-bold">{value}</p>
             <p className="rotulo text-sepia-escuro">{label}</p>
           </li>

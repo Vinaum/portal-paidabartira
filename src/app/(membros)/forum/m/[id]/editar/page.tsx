@@ -36,7 +36,7 @@ export default async function EditPostPage({ params }: PageProps<"/forum/m/[id]/
           {post.photos.map((photo, index) => (
             <li key={photo.id} className="flex flex-col gap-2">
               {photo.url ? (
-                <img src={photo.url} alt={`Foto ${index + 1}`} className="max-h-64 w-full rounded-sm border-2 border-sepia object-contain" />
+                <img src={photo.url} alt={`Foto ${index + 1}`} className="max-h-64 w-full rounded-sm border border-sepia object-contain" />
               ) : null}
               <RemovePhotoForm postId={post.id} photoId={photo.id} />
             </li>

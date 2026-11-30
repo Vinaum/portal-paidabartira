@@ -16,7 +16,7 @@ export function ProgressBar({ raised, goal }: { raised: number; goal: number }) 
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label="Progresso da meta"
-        className="h-4 w-full overflow-hidden rounded-sm border-2 border-sepia bg-creme"
+        className="h-4 w-full overflow-hidden rounded-sm border border-sepia bg-creme"
       >
         <div className="h-full bg-verde" style={{ width: `${percent}%` }} />
       </div>
@@ -31,7 +31,7 @@ export function ProgressBar({ raised, goal }: { raised: number; goal: number }) 
 export function PixBox({ fund }: { fund: FundOverview }) {
   if (!fund.pix_key) return null;
   return (
-    <div className="flex flex-col gap-1 rounded-sm border-2 border-dashed border-sepia bg-creme p-4">
+    <div className="flex flex-col gap-1 rounded-sm border border-dashed border-campo bg-creme p-4">
       <p className="rotulo text-sepia-escuro">Como contribuir (PIX)</p>
       <p className="break-all font-mono text-lg">{fund.pix_key}</p>
       {fund.pix_holder ? <p>Favorecido: {fund.pix_holder}</p> : null}

@@ -12,7 +12,7 @@ export function StoryCard({ story, href }: { story: Story; href: string }) {
   return (
     <Card className="flex gap-4">
       {cover?.url ? (
-        <img src={cover.url} alt="" loading="lazy" className="h-28 w-28 shrink-0 rounded-sm border-2 border-sepia object-cover" />
+        <img src={cover.url} alt="" loading="lazy" className="h-28 w-28 shrink-0 rounded-sm border border-sepia object-cover" />
       ) : null}
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="text-2xl font-semibold">

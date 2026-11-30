@@ -1,4 +1,4 @@
-/** Cabeçalho editorial: número da seção, fio duplo e título serifado. */
+/** Cabeçalho de seção: rótulo curto (opcional) e título. */
 export function SectionHeading({
   number,
   title,
@@ -10,13 +10,16 @@ export function SectionHeading({
   kicker?: string;
   as?: "h1" | "h2" | "h3";
 }) {
+  const size = Tag === "h1" ? "text-3xl sm:text-4xl font-extrabold" : "text-2xl sm:text-3xl font-bold";
   return (
-    <header className="fio-duplo pt-3">
-      <p className="rotulo flex gap-3 text-sepia-escuro">
-        {number ? <span aria-hidden="true">Nº {number}</span> : null}
-        {kicker ? <span>{kicker}</span> : null}
-      </p>
-      <Tag className="mt-1 text-3xl font-semibold text-preto sm:text-4xl">{title}</Tag>
+    <header>
+      {number || kicker ? (
+        <p className="rotulo flex gap-3 text-mostarda-escuro">
+          {number ? <span aria-hidden="true">{number}</span> : null}
+          {kicker ? <span>{kicker}</span> : null}
+        </p>
+      ) : null}
+      <Tag className={`mt-1 tracking-tight text-preto ${size}`}>{title}</Tag>
     </header>
   );
 }

@@ -77,7 +77,7 @@ export default async function BoardPage() {
           </h2>
           <ul className="flex flex-col gap-3">
             {others.map((term) => (
-              <li key={term.id} className="rounded-sm border border-sepia bg-papel p-3">
+              <li key={term.id} className="rounded-2xl border border-sepia bg-papel p-3">
                 <p className="flex flex-wrap items-center gap-2">
                   <strong>{term.label}</strong>
                   <span className="rotulo text-sepia-escuro">{period(term)}</span>

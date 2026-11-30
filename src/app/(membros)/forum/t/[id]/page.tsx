@@ -91,7 +91,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/fo
                               src={photo.url}
                               alt={`Foto ${index + 1} da mensagem de ${post.authorName}`}
                               loading="lazy"
-                              className="max-h-96 w-full rounded-sm border-2 border-sepia object-contain"
+                              className="max-h-96 w-full rounded-sm border border-sepia object-contain"
                             />
                           </a>
                         </li>

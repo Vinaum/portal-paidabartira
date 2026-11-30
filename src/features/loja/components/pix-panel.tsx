@@ -27,7 +27,7 @@ export async function PixPanel({ pix, orderId, totalCents }: { pix: ShopPix; ord
         alt={`QR code do PIX de ${formatBRL(totalCents)} para ${pix.receiver}`}
         width={220}
         height={220}
-        className="h-[220px] w-[220px] shrink-0 rounded-sm border-2 border-preto bg-white"
+        className="h-[220px] w-[220px] shrink-0 rounded-sm border border-campo bg-white"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <p>
@@ -42,7 +42,7 @@ export async function PixPanel({ pix, orderId, totalCents }: { pix: ShopPix; ord
           aria-label="Código PIX copia e cola"
           value={payload}
           rows={4}
-          className="w-full rounded-sm border-2 border-preto bg-white p-2 font-mono text-xs"
+          className="w-full rounded-sm border border-campo bg-white p-2 font-mono text-xs"
         />
         <div>
           <CopyButton text={payload} />

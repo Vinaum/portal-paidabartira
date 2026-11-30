@@ -86,7 +86,7 @@ export default async function ManageFundPage({ params, searchParams }: PageProps
               const isReversal = entry.reverses_id !== null;
               const canReverse = fund.is_active && !isReversal && !reversedIds.has(entry.id);
               return (
-                <li key={entry.id} className="flex flex-col gap-2 rounded-sm border border-sepia bg-papel p-3">
+                <li key={entry.id} className="flex flex-col gap-2 rounded-2xl border border-sepia bg-papel p-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span>
                       <span className="rotulo mr-2 text-sepia-escuro">{formatDay(entry.occurred_on)}</span>

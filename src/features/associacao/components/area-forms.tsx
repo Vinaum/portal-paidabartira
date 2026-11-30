@@ -110,7 +110,7 @@ export function VoteForm({
           {multiple ? `Escolha até ${maxChoices} opções` : "Escolha uma opção"}
         </legend>
         {options.map((option) => (
-          <label key={option.id} className="flex items-center gap-3 rounded-sm border border-sepia bg-papel p-3">
+          <label key={option.id} className="flex items-center gap-3 rounded-2xl border border-sepia bg-papel p-3">
             <input
               type={multiple ? "checkbox" : "radio"}
               name="optionId"
@@ -277,7 +277,7 @@ export function BoardForm({
                 value={seat.office}
                 onChange={(event) => update(seat.key, { office: event.target.value })}
                 maxLength={60}
-                className="block min-h-11 w-full rounded-sm border-2 border-sepia bg-creme px-3 py-2"
+                className="block min-h-11 w-full rounded-xl border border-campo bg-papel px-3 py-2"
               />
             </div>
             <div className="flex flex-col gap-1">
@@ -289,7 +289,7 @@ export function BoardForm({
                 name="seatMember"
                 value={seat.memberId}
                 onChange={(event) => update(seat.key, { memberId: event.target.value })}
-                className="block min-h-11 w-full rounded-sm border-2 border-sepia bg-creme px-3 py-2"
+                className="block min-h-11 w-full rounded-xl border border-campo bg-papel px-3 py-2"
               >
                 <option value="">Escolha…</option>
                 {members.map((member) => (
@@ -308,7 +308,7 @@ export function BoardForm({
                 name="seatRole"
                 value={seat.roleKey}
                 onChange={(event) => update(seat.key, { roleKey: event.target.value })}
-                className="block min-h-11 w-full rounded-sm border-2 border-sepia bg-creme px-3 py-2"
+                className="block min-h-11 w-full rounded-xl border border-campo bg-papel px-3 py-2"
               >
                 <option value="">Nenhuma</option>
                 {roles.map((role) => (

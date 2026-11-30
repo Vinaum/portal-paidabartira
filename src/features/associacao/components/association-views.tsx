@@ -130,7 +130,7 @@ export async function AssociationPix({ settings }: { settings: AssociationSettin
           alt={`QR code do PIX de ${formatBRL(settings.monthly_cents)} para ${settings.pix_holder ?? "a Associação"}`}
           width={200}
           height={200}
-          className="h-[200px] w-[200px] shrink-0 rounded-sm border-2 border-preto bg-white"
+          className="h-[200px] w-[200px] shrink-0 rounded-sm border border-campo bg-white"
         />
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col gap-2">

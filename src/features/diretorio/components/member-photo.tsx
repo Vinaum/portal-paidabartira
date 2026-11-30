@@ -16,13 +16,13 @@ export function MemberPhoto({ url, name, size = 96 }: { url: string | null; name
       width={size}
       height={size}
       loading="lazy"
-      className="shrink-0 rounded-sm border-2 border-sepia object-cover"
+      className="shrink-0 rounded-sm border border-sepia object-cover"
       style={{ width: size, height: size }}
     />
   ) : (
     <div
       aria-hidden="true"
-      className="flex shrink-0 items-center justify-center rounded-sm border-2 border-dashed border-sepia bg-papel font-display font-bold text-sepia-escuro"
+      className="flex shrink-0 items-center justify-center rounded-sm border border-dashed border-campo bg-papel font-display font-bold text-sepia-escuro"
       style={{ width: size, height: size, fontSize: size / 3 }}
     >
       {initials}

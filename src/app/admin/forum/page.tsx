@@ -22,7 +22,7 @@ export default async function AdminForumPage() {
         A ordem define a posição na página do fórum (menor primeiro). Categoria inativa some para os integrantes, mas os
         tópicos dela são preservados. A moderação dos tópicos é feita na própria página de cada tópico.
       </p>
-      <ul className="flex flex-col divide-y divide-sepia rounded-sm border border-sepia bg-papel">
+      <ul className="flex flex-col divide-y divide-sepia rounded-2xl border border-sepia bg-papel">
         {categories.map((category) => (
           <li key={category.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
             <span className="flex flex-wrap items-center gap-2">

@@ -38,15 +38,15 @@ function PublicNavFallback() {
 
 export function PublicHeader() {
   return (
-    <header className="border-b-4 border-preto bg-creme">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3">
+    <header className="border-b border-sepia bg-papel/80">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3 sm:px-6 lg:px-10">
         <Link href="/" className="flex shrink-0 items-center gap-3">
-          <LogoSeal size={56} />
+          <LogoSeal size={48} />
           <span>
-            <span className="block font-display text-2xl font-bold leading-none text-preto">
+            <span className="block font-display text-xl font-extrabold leading-none tracking-tight text-preto">
               {site.name}
             </span>
-            <span className="rotulo whitespace-nowrap text-sepia-escuro">República · desde {foundedYear()}</span>
+            <span className="whitespace-nowrap text-sm text-sepia-escuro">República · desde {foundedYear()}</span>
           </span>
         </Link>
         <nav aria-label="Principal" className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
@@ -66,9 +66,9 @@ export function PublicHeader() {
 
 export function PublicFooter() {
   return (
-    <footer className="mt-16 bg-preto text-creme">
-      <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-8 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-display text-lg">
+    <footer className="mt-16 bg-verde text-papel">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 sm:px-6 lg:px-10 sm:flex-row sm:items-center sm:justify-between">
+        <p className="font-display text-lg font-bold">
           República {site.name} · {foundedYear()}
         </p>
         <nav aria-label="Rodapé" className="flex gap-5">

@@ -27,9 +27,9 @@ const ACCOUNT: NavItem[] = [{ href: "/perfil", label: "Meu perfil" }];
 
 /** Cabeçalho das áreas restritas. Os atalhos dependem das permissões. */
 export function MemberHeader({ member, area }: { member: CurrentMember; area: "membros" | "admin" }) {
-  // A Associação é para ex-moradores e agregados (e para quem a gerencia).
+  // A área da Associação só aparece para associados e para quem a gerencia.
   const communityItems =
-    member.category !== "atual_morador" || member.permissions.includes(PERMISSIONS.associationManage)
+    member.isAssociate || member.permissions.includes(PERMISSIONS.associationManage)
       ? [...COMMUNITY, ASSOCIATION]
       : COMMUNITY;
   return (

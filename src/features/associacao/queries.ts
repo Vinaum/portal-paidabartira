@@ -186,3 +186,129 @@ export async function listLedger() {
   const reversed = new Set(rows.map((row) => row.reverses_id).filter(Boolean));
   return rows.map((row) => ({ ...row, isReversed: reversed.has(row.id) }));
 }
+
+// --- Área dos associados --------------------------------------------------------------------
+const activeMemberRow = z.object({ member_id: z.uuid(), display_name: z.string(), joined_on: z.string().nullable() });
+export type ActiveAssociate = z.infer<typeof activeMemberRow>;
+export async function listActiveAssociates(): Promise<ActiveAssociate[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("association_active_members");
+  if (error) throw new Error(`Falha ao ler os associados: ${error.message}`);
+  return z.array(activeMemberRow).parse(data ?? []);
+}
+
+const periodRow = z.object({
+  id: z.uuid(),
+  label: z.string(),
+  period_start: z.string(),
+  period_end: z.string(),
+  income_cents: z.number(),
+  expense_cents: z.number(),
+  balance_end_cents: z.number(),
+  document_id: z.uuid().nullable(),
+  notes: z.string().nullable(),
+  approved_at: z.string(),
+});
+export type AccountPeriod = z.infer<typeof periodRow>;
+export async function listAccountPeriods(): Promise<AccountPeriod[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("association_account_periods")
+    .select("id, label, period_start, period_end, income_cents, expense_cents, balance_end_cents, document_id, notes, approved_at")
+    .order("period_start", { ascending: false });
+  if (error) throw new Error(`Falha ao ler as contas aprovadas: ${error.message}`);
+  return z.array(periodRow).parse(data ?? []);
+}
+
+const obligationRow = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  description: z.string().nullable(),
+  due_on: z.string(),
+  done_on: z.string().nullable(),
+  document_id: z.uuid().nullable(),
+});
+export type Obligation = z.infer<typeof obligationRow>;
+export async function listObligations(): Promise<Obligation[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("association_obligations")
+    .select("id, title, description, due_on, done_on, document_id")
+    .order("due_on");
+  if (error) throw new Error(`Falha ao ler as obrigações: ${error.message}`);
+  return z.array(obligationRow).parse(data ?? []);
+}
+
+const pollRow = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  description: z.string().nullable(),
+  opens_at: z.string(),
+  closes_at: z.string(),
+  max_choices: z.number(),
+  cancelled: z.boolean(),
+  i_voted: z.boolean(),
+  voters: z.number(),
+});
+export type PollOverview = z.infer<typeof pollRow>;
+export async function listPolls(): Promise<PollOverview[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("association_polls_overview");
+  if (error) throw new Error(`Falha ao ler as votações: ${error.message}`);
+  return z.array(pollRow).parse(data ?? []);
+}
+
+export async function getPollOptions(pollId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("association_poll_options")
+    .select("id, label, position")
+    .eq("poll_id", pollId)
+    .order("position");
+  if (error) throw new Error(`Falha ao ler as opções: ${error.message}`);
+  return z.array(z.object({ id: z.uuid(), label: z.string(), position: z.number() })).parse(data ?? []);
+}
+
+const resultRow = z.object({ option_id: z.uuid(), label: z.string(), votes: z.number(), voters: z.number(), associates: z.number() });
+export type PollResult = z.infer<typeof resultRow>;
+/** Resultado (o banco só devolve depois do encerramento). */
+export async function getPollResults(pollId: string): Promise<PollResult[] | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("association_poll_results", { p_poll_id: pollId });
+  if (error) return null;
+  return z.array(resultRow).parse(data ?? []);
+}
+
+const boardRow = z.object({
+  term_id: z.uuid(),
+  label: z.string(),
+  starts_on: z.string(),
+  ends_on: z.string().nullable(),
+  poll_id: z.uuid().nullable(),
+  office: z.string(),
+  member_id: z.uuid().nullable(),
+  display_name: z.string(),
+});
+export type BoardTerm = {
+  id: string;
+  label: string;
+  startsOn: string;
+  endsOn: string | null;
+  pollId: string | null;
+  seats: { office: string; memberId: string | null; name: string }[];
+};
+export async function listBoardTerms(): Promise<BoardTerm[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("association_board");
+  if (error) throw new Error(`Falha ao ler a diretoria: ${error.message}`);
+  const terms = new Map<string, BoardTerm>();
+  for (const row of z.array(boardRow).parse(data ?? [])) {
+    let term = terms.get(row.term_id);
+    if (!term) {
+      term = { id: row.term_id, label: row.label, startsOn: row.starts_on, endsOn: row.ends_on, pollId: row.poll_id, seats: [] };
+      terms.set(row.term_id, term);
+    }
+    term.seats.push({ office: row.office, memberId: row.member_id, name: row.display_name });
+  }
+  return [...terms.values()];
+}

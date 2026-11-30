@@ -11,7 +11,6 @@ import { initialFormState } from "@/lib/form";
 import {
   addDocument,
   addEntry,
-  applyToAssociation,
   decideDue,
   decideMember,
   informDue,
@@ -23,18 +22,6 @@ import { DOC_KINDS, DOC_KIND_LABELS, EXPENSE_CATEGORIES } from "../schemas";
 
 function Feedback({ state }: { state: { status: string; message?: string } }) {
   return state.message ? <Notice tone={state.status === "error" ? "error" : "success"}>{state.message}</Notice> : null;
-}
-
-export function ApplyForm({ label = "Pedir para ser associado" }: { label?: string }) {
-  const [state, formAction] = useActionState(() => applyToAssociation(), initialFormState);
-  return (
-    <form action={formAction} className="flex flex-col gap-3">
-      <Feedback state={state} />
-      <div>
-        <SubmitButton pendingLabel="Enviando…">{label}</SubmitButton>
-      </div>
-    </form>
-  );
 }
 
 export function InformDueForm({ currentMonth, suggested }: { currentMonth: string; suggested: string }) {

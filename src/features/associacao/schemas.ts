@@ -20,12 +20,14 @@ export const DUE_LABELS: Record<DueStatus, string> = {
   rejected: "Não identificada",
 };
 
-export const DOC_KINDS = ["estatuto", "ata", "prestacao_contas", "outro"] as const;
+export const DOC_KINDS = ["estatuto", "regimento", "ata", "prestacao_contas", "compliance", "outro"] as const;
 export type DocKind = (typeof DOC_KINDS)[number];
 export const DOC_KIND_LABELS: Record<DocKind, string> = {
   estatuto: "Estatuto",
-  ata: "Ata",
+  regimento: "Regimento interno",
+  ata: "Ata de reunião",
   prestacao_contas: "Prestação de contas",
+  compliance: "Compliance",
   outro: "Outro",
 };
 
@@ -119,4 +121,104 @@ export function checkPdf(bytes: Uint8Array): string | null {
   if (bytes.byteLength > MAX_DOCUMENT_BYTES) return "O PDF passa de 8 MB.";
   const head = String.fromCharCode(...bytes.slice(0, 5));
   return head === "%PDF-" ? null : "O arquivo não é um PDF válido.";
+}
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
+const localDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Use data e hora válidas.");
+
+export const addAssociateSchema = z.object({ memberId: z.uuid("Escolha a pessoa.") });
+
+/** Votação: opções uma por linha (2 a 20, sem repetir). */
+export const pollSchema = z
+  .object({
+    title: z.string().trim().min(3, "Use ao menos 3 letras.").max(140, "Use até 140 caracteres."),
+    description: optionalText(2000, "Use até 2000 caracteres."),
+    opensAt: localDateTime,
+    closesAt: localDateTime,
+    maxChoices: z.coerce.number().int().min(1, "Ao menos 1.").max(20, "No máximo 20."),
+    options: z
+      .string()
+      .transform((value) =>
+        value
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean),
+      )
+      .pipe(
+        z
+          .array(z.string().max(140, "Cada opção com até 140 caracteres."))
+          .min(2, "Informe ao menos 2 opções, uma por linha.")
+          .max(20, "No máximo 20 opções.")
+          .refine((list) => new Set(list.map((item) => item.toLowerCase())).size === list.length, "As opções precisam ser diferentes."),
+      ),
+  })
+  .refine((value) => value.closesAt > value.opensAt, { path: ["closesAt"], message: "O fim precisa ser depois do início." })
+  .refine((value) => value.maxChoices <= value.options.length, {
+    path: ["maxChoices"],
+    message: "Não pode passar o número de opções.",
+  });
+
+export const voteSchema = z.object({
+  pollId: z.uuid(),
+  optionIds: z.array(z.uuid()).min(1, "Escolha uma opção."),
+});
+
+export const periodSchema = z
+  .object({
+    label: z.string().trim().min(3, "Use ao menos 3 letras.").max(60, "Use até 60 caracteres."),
+    start: isoDate,
+    end: isoDate,
+    documentId: z
+      .string()
+      .transform((value) => (value === "" ? null : value))
+      .pipe(z.uuid().nullable()),
+    notes: optionalText(500, "Use até 500 caracteres."),
+  })
+  .refine((value) => value.end >= value.start, { path: ["end"], message: "O fim não pode ser antes do início." });
+
+export const obligationSchema = z.object({
+  title: z.string().trim().min(3, "Use ao menos 3 letras.").max(120, "Use até 120 caracteres."),
+  description: optionalText(500, "Use até 500 caracteres."),
+  dueOn: isoDate,
+});
+export const obligationIdSchema = z.object({ obligationId: z.uuid() });
+
+export const boardSchema = z
+  .object({
+    label: z.string().trim().min(3, "Use ao menos 3 letras.").max(80, "Use até 80 caracteres."),
+    startsOn: isoDate,
+    endsOn: z
+      .string()
+      .transform((value) => (value === "" ? null : value))
+      .pipe(isoDate.nullable()),
+    pollId: z
+      .string()
+      .transform((value) => (value === "" ? null : value))
+      .pipe(z.uuid().nullable()),
+    seats: z
+      .array(
+        z.object({
+          office: z.string().trim().min(2, "Informe o cargo.").max(60, "Use até 60 caracteres."),
+          memberId: z.uuid("Escolha a pessoa."),
+          roleKey: z.string().regex(/^([a-z_]{3,40})?$/),
+        }),
+      )
+      .min(1, "Informe ao menos um cargo.")
+      .max(30, "No máximo 30 cargos."),
+  })
+  .refine((value) => !value.endsOn || value.endsOn >= value.startsOn, { path: ["endsOn"], message: "O fim não pode ser antes do início." });
+
+export type PollState = "agendada" | "aberta" | "encerrada" | "cancelada";
+export const POLL_STATE_LABELS: Record<PollState, string> = {
+  agendada: "Agendada",
+  aberta: "Aberta",
+  encerrada: "Encerrada",
+  cancelada: "Cancelada",
+};
+/** Situação de uma votação num instante. */
+export function pollState(poll: { opens_at: string; closes_at: string; cancelled: boolean }, now = new Date()): PollState {
+  if (poll.cancelled) return "cancelada";
+  if (now.getTime() < new Date(poll.opens_at).getTime()) return "agendada";
+  if (now.getTime() >= new Date(poll.closes_at).getTime()) return "encerrada";
+  return "aberta";
 }

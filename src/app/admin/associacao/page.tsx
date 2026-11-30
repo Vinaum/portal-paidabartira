@@ -5,7 +5,9 @@ import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Stamp } from "@/components/ui/seal";
+import { AddAssociateForm } from "@/features/associacao/components/area-forms";
 import { DecideDueForm, DecideMemberForm } from "@/features/associacao/components/association-forms";
+import { listMemberOptions } from "@/features/caixinha/queries";
 import { listAssociationMembers, listDues } from "@/features/associacao/queries";
 import { DUE_LABELS, STATUS_LABELS } from "@/features/associacao/schemas";
 import { formatBRL } from "@/features/caixinha/money";
@@ -17,7 +19,8 @@ export const metadata: Metadata = { title: "Associação: gestão" };
 
 export default async function AdminAssociationPage() {
   await requirePermission(PERMISSIONS.associationManage);
-  const [members, dues] = await Promise.all([listAssociationMembers(), listDues()]);
+  const [members, dues, options] = await Promise.all([listAssociationMembers(), listDues(), listMemberOptions()]);
+  const activeIds = new Set(members.filter((member) => member.status === "active").map((member) => member.member_id));
   const pendingMembers = members.filter((member) => member.status === "pending");
   const otherMembers = members.filter((member) => member.status !== "pending");
   const pendingDues = dues.filter((due) => due.status === "informed");
@@ -33,22 +36,32 @@ export default async function AdminAssociationPage() {
       </div>
 
       <section aria-labelledby="adesoes" className="flex flex-col gap-4">
-        <h2 id="adesoes" className="text-2xl font-semibold">Pedidos de adesão</h2>
-        {pendingMembers.length === 0 ? <Notice>Nenhum pedido aguardando.</Notice> : null}
-        {pendingMembers.map((member) => (
-          <Card key={member.member_id} className="flex flex-col gap-3">
-            <p>
-              <strong>{member.display_name}</strong> · {CATEGORY_LABELS[member.category]} · pedido em {formatDate(member.requested_at)}
-            </p>
-            <DecideMemberForm
-              memberId={member.member_id}
-              options={[
-                { status: "active", label: "Aprovar", primary: true },
-                { status: "declined", label: "Recusar" },
-              ]}
-            />
-          </Card>
-        ))}
+        <h2 id="adesoes" className="text-2xl font-semibold">Adicionar associado</h2>
+        <p className="max-w-prose text-sm text-sepia-escuro">
+          A adesão é por convite: quem não é associado não vê a área da Associação. Adicione ex-moradores e agregados aqui.
+        </p>
+        <Card>
+          <AddAssociateForm options={options.filter((option) => !activeIds.has(option.id))} />
+        </Card>
+        {pendingMembers.length > 0 ? (
+          <>
+            <h3 className="text-xl font-semibold">Pedidos antigos aguardando</h3>
+            {pendingMembers.map((member) => (
+              <Card key={member.member_id} className="flex flex-col gap-3">
+                <p>
+                  <strong>{member.display_name}</strong> · {CATEGORY_LABELS[member.category]} · pedido em {formatDate(member.requested_at)}
+                </p>
+                <DecideMemberForm
+                  memberId={member.member_id}
+                  options={[
+                    { status: "active", label: "Aprovar", primary: true },
+                    { status: "declined", label: "Recusar" },
+                  ]}
+                />
+              </Card>
+            ))}
+          </>
+        ) : null}
       </section>
 
       <section aria-labelledby="mensalidades" className="flex flex-col gap-4">

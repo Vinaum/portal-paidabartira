@@ -3,30 +3,41 @@
 import { randomUUID } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { requireActiveMember, requirePermission } from "@/lib/auth/session";
-import { fieldErrorsFrom, type FormState } from "@/lib/form";
+import { fieldErrorsFrom, isDeleteConfirmed, type FormState } from "@/lib/form";
 import { PERMISSIONS } from "@/lib/permissions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 import { ASSOCIATION_BUCKET } from "./queries";
+import { fromLocalInput } from "@/features/eventos/time";
+
 import {
+  addAssociateSchema,
+  boardSchema,
   checkPdf,
   decideMemberSchema,
   documentSchema,
   dueIdSchema,
   dueSchema,
   entrySchema,
+  obligationIdSchema,
+  obligationSchema,
+  periodSchema,
+  pollSchema,
   removeDocumentSchema,
   reverseSchema,
   settingsSchema,
+  voteSchema,
 } from "./schemas";
 
 const text = (formData: FormData, name: string) => String(formData.get(name) ?? "");
 
 /** Mensagens do próprio banco (em português) passam; o resto vira texto genérico. */
 function friendly(error: { code?: string; message?: string }): string {
+  if (error.code === "42501" && error.message && !/permission denied|row-level/i.test(error.message)) return error.message;
   if (error.code === "42501") return "Você não tem permissão para esta ação.";
   if ((error.code === "23514" || error.code === "no_data_found" || error.code === "P0002") && error.message && !/violates|constraint/i.test(error.message)) {
     return error.message;
@@ -39,16 +50,7 @@ function revalidateAssociation() {
   revalidatePath("/admin/associacao", "layout");
 }
 
-// --- Integrante -----------------------------------------------------------------------------
-export async function applyToAssociation(): Promise<FormState> {
-  await requireActiveMember();
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("association_apply");
-  if (error) return { status: "error", message: friendly(error) };
-  revalidateAssociation();
-  return { status: "success", message: "Pedido enviado. A administração vai analisar." };
-}
-
+// --- Associado -----------------------------------------------------------------------------
 export async function informDue(_previous: FormState, formData: FormData): Promise<FormState> {
   await requireActiveMember();
   const values = { month: text(formData, "month"), amount: text(formData, "amount") };
@@ -207,4 +209,180 @@ export async function removeDocument(_previous: FormState, formData: FormData): 
   if (typeof path === "string") await createAdminClient().storage.from(ASSOCIATION_BUCKET).remove([path]);
   revalidateAssociation();
   return { status: "success", message: "Documento removido." };
+}
+
+// --- Adesão por convite ---------------------------------------------------------------------
+export async function addAssociate(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission(PERMISSIONS.associationManage);
+  const parsed = addAssociateSchema.safeParse({ memberId: text(formData, "memberId") });
+  if (!parsed.success) return { status: "error", fieldErrors: fieldErrorsFrom(parsed.error) };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("association_add_member", { p_member_id: parsed.data.memberId });
+  if (error) return { status: "error", message: friendly(error) };
+  revalidateAssociation();
+  return { status: "success", message: "Associado adicionado." };
+}
+
+// --- Votações -------------------------------------------------------------------------------
+export async function createPoll(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission(PERMISSIONS.associationManage);
+  const values = {
+    title: text(formData, "title"),
+    description: text(formData, "description"),
+    opensAt: text(formData, "opensAt"),
+    closesAt: text(formData, "closesAt"),
+    maxChoices: text(formData, "maxChoices") || "1",
+    options: text(formData, "options"),
+  };
+  const parsed = pollSchema.safeParse(values);
+  if (!parsed.success) return { status: "error", fieldErrors: fieldErrorsFrom(parsed.error), values };
+  const opensAt = fromLocalInput(parsed.data.opensAt);
+  const closesAt = fromLocalInput(parsed.data.closesAt);
+  if (!opensAt || !closesAt) return { status: "error", fieldErrors: { closesAt: "Horário inválido." }, values };
+  const supabase = await createClient();
+  const { data: id, error } = await supabase.rpc("association_create_poll", {
+    p_title: parsed.data.title,
+    p_description: parsed.data.description,
+    p_opens_at: opensAt,
+    p_closes_at: closesAt,
+    p_options: parsed.data.options,
+    p_max_choices: parsed.data.maxChoices,
+  });
+  if (error || typeof id !== "string") return { status: "error", message: friendly(error ?? {}), values };
+  revalidateAssociation();
+  redirect(`/associacao/votacoes/${id}?criada=1`);
+}
+
+export async function cancelPoll(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission(PERMISSIONS.associationManage);
+  if (!isDeleteConfirmed(formData)) return { status: "error", message: "Marque a confirmação para cancelar." };
+  const pollId = text(formData, "pollId");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("association_cancel_poll", { p_poll_id: pollId });
+  if (error) return { status: "error", message: friendly(error) };
+  revalidateAssociation();
+  return { status: "success", message: "Votação cancelada." };
+}
+
+export async function castVote(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requireActiveMember();
+  const parsed = voteSchema.safeParse({
+    pollId: text(formData, "pollId"),
+    optionIds: formData.getAll("optionId").map(String),
+  });
+  if (!parsed.success) return { status: "error", message: "Escolha uma opção." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("association_vote", { p_poll_id: parsed.data.pollId, p_option_ids: parsed.data.optionIds });
+  if (error) return { status: "error", message: friendly(error) };
+  revalidateAssociation();
+  return { status: "success", message: "Voto registrado. Ele é secreto: fica guardado que você votou, não em quê." };
+}
+
+// --- Compliance -----------------------------------------------------------------------------
+export async function approvePeriod(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission(PERMISSIONS.associationManage);
+  const values = {
+    label: text(formData, "label"),
+    start: text(formData, "start"),
+    end: text(formData, "end"),
+    documentId: text(formData, "documentId"),
+    notes: text(formData, "notes"),
+  };
+  const parsed = periodSchema.safeParse(values);
+  if (!parsed.success) return { status: "error", fieldErrors: fieldErrorsFrom(parsed.error), values };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("association_approve_period", {
+    p_label: parsed.data.label,
+    p_start: parsed.data.start,
+    p_end: parsed.data.end,
+    p_document_id: parsed.data.documentId,
+    p_notes: parsed.data.notes,
+  });
+  if (error) return { status: "error", message: friendly(error), values };
+  revalidateAssociation();
+  return { status: "success", message: "Contas do período aprovadas." };
+}
+
+export async function addObligation(_previous: FormState, formData: FormData): Promise<FormState> {
+  const manager = await requirePermission(PERMISSIONS.associationManage);
+  const values = { title: text(formData, "obligationTitle"), description: text(formData, "obligationDescription"), dueOn: text(formData, "dueOn") };
+  const parsed = obligationSchema.safeParse(values);
+  if (!parsed.success) {
+    const errors = fieldErrorsFrom(parsed.error);
+    return {
+      status: "error",
+      fieldErrors: { obligationTitle: errors.title ?? "", obligationDescription: errors.description ?? "", dueOn: errors.dueOn ?? "" },
+      values: { obligationTitle: values.title, obligationDescription: values.description, dueOn: values.dueOn },
+    };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.from("association_obligations").insert({
+    title: parsed.data.title,
+    description: parsed.data.description,
+    due_on: parsed.data.dueOn,
+    created_by: manager.id,
+  });
+  if (error) return { status: "error", message: "Não foi possível salvar a obrigação." };
+  revalidateAssociation();
+  return { status: "success", message: "Obrigação incluída no calendário." };
+}
+
+export async function toggleObligation(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission(PERMISSIONS.associationManage);
+  const parsed = obligationIdSchema.safeParse({ obligationId: text(formData, "obligationId") });
+  if (!parsed.success) return { status: "error", message: "Obrigação inválida." };
+  const done = formData.get("done") === "1";
+  const supabase = await createClient();
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+  const { error } = await supabase
+    .from("association_obligations")
+    .update({ done_on: done ? today : null })
+    .eq("id", parsed.data.obligationId);
+  if (error) return { status: "error", message: "Não foi possível atualizar." };
+  revalidateAssociation();
+  return { status: "success", message: done ? "Marcada como cumprida." : "Marcada como pendente." };
+}
+
+export async function removeObligation(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission(PERMISSIONS.associationManage);
+  const parsed = obligationIdSchema.safeParse({ obligationId: text(formData, "obligationId") });
+  if (!parsed.success) return { status: "error", message: "Obrigação inválida." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("association_obligations").delete().eq("id", parsed.data.obligationId);
+  if (error) return { status: "error", message: "Não foi possível remover." };
+  revalidateAssociation();
+  return { status: "success", message: "Obrigação removida." };
+}
+
+// --- Diretoria ------------------------------------------------------------------------------
+export async function registerBoard(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission(PERMISSIONS.associationManage);
+  const offices = formData.getAll("seatOffice").map(String);
+  const membersIds = formData.getAll("seatMember").map(String);
+  const roles = formData.getAll("seatRole").map(String);
+  const seats = offices
+    .map((office, index) => ({ office, memberId: membersIds[index] ?? "", roleKey: roles[index] ?? "" }))
+    .filter((seat) => seat.office.trim() !== "" || seat.memberId !== "");
+  const values = {
+    label: text(formData, "label"),
+    startsOn: text(formData, "startsOn"),
+    endsOn: text(formData, "endsOn"),
+    pollId: text(formData, "pollId"),
+  };
+  const parsed = boardSchema.safeParse({ ...values, seats });
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? "Confira os dados.";
+    return { status: "error", message, fieldErrors: fieldErrorsFrom(parsed.error), values };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("association_register_board", {
+    p_label: parsed.data.label,
+    p_starts_on: parsed.data.startsOn,
+    p_ends_on: parsed.data.endsOn,
+    p_poll_id: parsed.data.pollId,
+    p_seats: parsed.data.seats.map((seat) => ({ office: seat.office, member_id: seat.memberId, role_key: seat.roleKey || null })),
+  });
+  if (error) return { status: "error", message: friendly(error), values };
+  revalidateAssociation();
+  return { status: "success", message: "Diretoria registrada." };
 }

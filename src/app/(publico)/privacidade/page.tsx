@@ -29,9 +29,9 @@ export default function PrivacyPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-2xl font-semibold">O que mudou nesta versão</h2>
         <p>
-          Esta versão passa a cobrir os grupos: quem participa de cada grupo e o fórum e as caixinhas do grupo, que
-          só quem participa vê. A versão anterior cobriu o convite direto pela administração e a exclusão de conta
-          pela administração.
+          Esta versão passa a cobrir a nova área da Associação: a lista de associados ativos vista pelos
+          associados, as votações com voto secreto e a diretoria eleita. A versão anterior cobriu os grupos de
+          integrantes.
         </p>
       </section>
 
@@ -110,11 +110,13 @@ export default function PrivacyPage() {
             contribuiu; mesmo assim, a descrição de uma entrada só é vista por quem gerencia a caixinha.
           </li>
           <li>
-            <strong>Associação:</strong> o seu pedido de adesão (e a decisão da administração), a data de entrada e as
+            <strong>Associação:</strong> a sua entrada (feita pela administração; pedidos antigos de adesão ficam guardados), a data de entrada e as
             mensalidades que você informar (mês, valor e se o PIX foi conferido). O PIX é pago no seu banco; a
             tesouraria confere à mão e não guardamos dados de conta. No livro-caixa da Associação a entrada aparece
             como “Mensalidade” do mês, sem o seu nome. Os documentos (estatuto, atas, prestação de contas) são arquivos
-            PDF publicados pela administração.
+            PDF publicados pela administração. Nas votações o voto é secreto: guardamos que você votou, para impedir
+            voto duplo, mas não em quê; as escolhas ficam separadas, sem o seu nome e sem a hora. Se você ocupar um
+            cargo na diretoria, o cargo, o período e o seu nome aparecem para os associados.
           </li>
           <li>
             <strong>Fotos enviadas:</strong> o servidor regrava cada imagem e descarta os metadados, inclusive a
@@ -177,8 +179,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Associação:</strong> o seu pedido, a sua situação e as suas mensalidades são vistos por você e por
-            quem gerencia a Associação. Associados ativos veem os totais, o fluxo por mês, cada saída e os documentos,
-            sem o nome de quem contribuiu. Ninguém mais tem acesso a essa área.
+            quem gerencia a Associação. Associados ativos veem os totais, o fluxo por mês, cada saída, os documentos, a
+            lista de associados ativos (nome e data de entrada), as votações (participação e resultado, nunca quem
+            votou em quê) e a diretoria, sem o nome de quem contribuiu. Ninguém mais tem acesso a essa área.
           </li>
           <li>
             <strong>Interesse numa vaga:</strong> visto apenas por quem gerencia as vagas. A vaga em si é pública; os

@@ -30,15 +30,19 @@ grant execute on all functions in schema extensions to anon, authenticated;
 -- Visitante: nada.
 set local role anon;
 select throws_ok($$select * from public.association_members$$, '42501', null, 'visitante não lê associados');
-select throws_ok($$select public.association_apply()$$, '42501', null, 'visitante não pede adesão');
+select throws_ok($$select public.association_add_member('00000000-0000-0000-0000-0000000000a3')$$, '42501', null, 'visitante não adiciona associado');
 reset role;
 
--- Adesão
+-- Adesão: só por convite da gestão (o pedido pelo próprio integrante foi desativado).
 select public.t_login('00000000-0000-0000-0000-0000000000a2');
-select throws_ok($$select public.association_apply()$$, '23514', null, 'atual morador não pede adesão');
+select throws_ok($$select public.association_apply()$$, '42501', null, 'integrante não pede adesão sozinho');
 select public.t_login('00000000-0000-0000-0000-0000000000a3');
-select lives_ok($$select public.association_apply()$$, 'agregado pede adesão');
-select throws_ok($$select public.association_apply()$$, '23514', null, 'não pede adesão duas vezes');
+select throws_ok($$select public.association_apply()$$, '42501', null, 'agregado também não');
+select throws_ok($$select public.association_add_member('00000000-0000-0000-0000-0000000000a3')$$, '42501', null, 'nem se adiciona');
+reset role;
+-- pedido antigo (de antes do fechamento), para os passos seguintes
+insert into public.association_members (member_id) values ('00000000-0000-0000-0000-0000000000a3');
+select public.t_login('00000000-0000-0000-0000-0000000000a3');
 select is((select count(*) from public.association_members)::int, 1, 'vê só o próprio pedido');
 select throws_ok($$select public.association_decide('00000000-0000-0000-0000-0000000000a3', 'active')$$, '42501', null, 'o próprio pedinte não se aprova');
 select public.t_login('00000000-0000-0000-0000-0000000000a4');

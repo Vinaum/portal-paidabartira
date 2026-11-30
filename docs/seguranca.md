@@ -319,3 +319,20 @@ Migration `20261127000100_vacancies.sql`.
   Responsável pela caixinha precisa participar do grupo; ao sair, perde a responsabilidade.
 - Exclusão do grupo (`delete_member_group`): só responsáveis; recusada se houver caixinha do
   grupo; apaga o fórum do grupo e devolve as fotos para o servidor remover do storage.
+
+## Área da Associação
+
+- Só associados ativos e `association.manage` veem a área: o item some do menu, o layout
+  responde 404 aos demais, e cada função do banco confere `can_see_association`.
+- Adesão por convite: `association_apply` perdeu o EXECUTE; a gestão usa
+  `association_add_member` (ex-moradores e agregados ativos).
+- Votação com voto secreto: `association_poll_voters` guarda quem votou (cada pessoa lê só a
+  própria linha); `association_poll_ballots` guarda as escolhas sem pessoa e sem hora, e não
+  tem GRANT nem política. O resultado (`association_poll_results`) só sai depois do horário de
+  fechamento, para todos. A auditoria registra que houve voto, nunca a escolha.
+- Compliance: `association_approve_period` congela os totais do livro-caixa do período (só
+  períodos encerrados, sem sobreposição); `association_obligations` é o calendário de
+  obrigações. Documentos ganham os tipos `regimento` e `compliance`.
+- Diretoria: `association_register_board` cria a gestão (`association_board_terms`) e um
+  mandato por cargo no órgão "Diretoria da Associação", encerrando a anterior na véspera. O
+  cargo pode conceder uma função da Etapa 3, que vale só na Associação e termina com o mandato.

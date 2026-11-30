@@ -39,6 +39,8 @@ export type CurrentMember = {
   status: z.infer<typeof memberRowSchema>["status"];
   displayName: string;
   permissions: Permission[];
+  /** Associado ativo da Associação (a área dela só aparece para associados e a gestão). */
+  isAssociate: boolean;
 };
 
 /** Usuário autenticado (token com assinatura validada) ou null. */
@@ -66,13 +68,14 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
   if (!row) return null;
   const member = memberRowSchema.parse(row);
 
-  const [{ data: profile }, { data: permissionRows }] = await Promise.all([
+  const [{ data: profile }, { data: permissionRows }, { data: association }] = await Promise.all([
     supabase
       .from("profiles")
       .select("display_name")
       .eq("member_id", user.id)
       .maybeSingle(),
     supabase.rpc("my_permissions"),
+    supabase.from("association_members").select("status").eq("member_id", user.id).maybeSingle(),
   ]);
 
   const permissions = z
@@ -91,6 +94,7 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
     displayName:
       z.string().min(1).safeParse(profile?.display_name).data ?? "Integrante",
     permissions,
+    isAssociate: (association as { status?: string } | null)?.status === "active",
   };
 });
 

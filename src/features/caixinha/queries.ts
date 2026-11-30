@@ -25,6 +25,8 @@ const overviewRow = z.object({
   raised_cents: z.number(),
   spent_cents: z.number().nullable(),
   balance_cents: z.number().nullable(),
+  group_id: z.uuid().nullable(),
+  group_name: z.string().nullable(),
 });
 export type FundOverview = z.infer<typeof overviewRow>;
 
@@ -78,10 +80,11 @@ const fundRow = z.object({
   pix_holder: z.string().nullable(),
   pix_instructions: z.string().nullable(),
   is_active: z.boolean(),
+  group_id: z.uuid().nullable(),
 });
 export type FundRow = z.infer<typeof fundRow>;
 
-const FUND_COLUMNS = "id, name, description, goal_cents, visibility, pix_key, pix_holder, pix_instructions, is_active";
+const FUND_COLUMNS = "id, name, description, goal_cents, visibility, pix_key, pix_holder, pix_instructions, is_active, group_id";
 
 /** Caixinhas que a pessoa pode gerenciar (todas, para quem tem `finance.write`). */
 export async function listManagedFunds(): Promise<FundRow[]> {

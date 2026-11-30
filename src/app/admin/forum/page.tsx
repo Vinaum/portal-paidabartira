@@ -13,7 +13,8 @@ export const metadata: Metadata = { title: "Categorias do fórum" };
 
 export default async function AdminForumPage() {
   await requirePermission(PERMISSIONS.forumManage);
-  const categories = await listCategories();
+  // Categorias de grupo acompanham o grupo e não aparecem aqui.
+  const categories = (await listCategories()).filter((category) => !category.groupId);
   return (
     <div className="flex flex-col gap-6">
       <SectionHeading as="h1" kicker="Administração" title="Categorias do fórum" />

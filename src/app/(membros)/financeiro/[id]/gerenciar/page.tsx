@@ -12,6 +12,7 @@ import { FundForm } from "@/features/caixinha/components/fund-form";
 import { AddManagerForm, RemoveManagerForm } from "@/features/caixinha/components/manager-forms";
 import { centsToInput, formatBRL } from "@/features/caixinha/money";
 import { getManagedFund, listEntries, listFundManagers, listMemberOptions } from "@/features/caixinha/queries";
+import { getGroup } from "@/features/grupos/queries";
 import { requireActiveMember } from "@/lib/auth/session";
 import { formatDay, todayInBrasilia } from "@/lib/format";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -27,12 +28,19 @@ export default async function ManageFundPage({ params, searchParams }: PageProps
   if (!fund) {
     redirect("/financeiro");
   }
-  const isAdmin = member.permissions.includes(PERMISSIONS.financeWrite);
-  const [entries, managers, options] = await Promise.all([
+  // Configura: o financeiro geral nas caixinhas comuns; os responsáveis do
+  // grupo na caixinha do grupo (o banco confere de novo).
+  const group = fund.group_id ? await getGroup(fund.group_id, member.id) : null;
+  const isAdmin = fund.group_id ? Boolean(group?.isManager) : member.permissions.includes(PERMISSIONS.financeWrite);
+  const [entries, managers, generalOptions] = await Promise.all([
     listEntries(id),
     isAdmin ? listFundManagers(id) : Promise.resolve([]),
-    isAdmin ? listMemberOptions() : Promise.resolve([]),
+    isAdmin && !fund.group_id ? listMemberOptions() : Promise.resolve([]),
   ]);
+  // Na caixinha do grupo, só participantes do grupo podem ser responsáveis.
+  const options = group
+    ? group.participants.map((participant) => ({ id: participant.memberId, name: participant.name }))
+    : generalOptions;
   const reversedIds = new Set(entries.map((entry) => entry.reverses_id).filter(Boolean));
   const managerIds = new Set(managers.map((manager) => manager.member_id));
 
@@ -44,6 +52,15 @@ export default async function ManageFundPage({ params, searchParams }: PageProps
           Ver como integrante
         </Link>
       </p>
+      {group ? (
+        <Notice>
+          Caixinha fechada do grupo{" "}
+          <Link href={`/grupos/${group.id}`} className="font-semibold underline">
+            {group.name}
+          </Link>
+          : só quem participa vê.
+        </Notice>
+      ) : null}
       {criada === "1" ? <Notice tone="success">Caixinha criada. Agora designe responsáveis e registre lançamentos.</Notice> : null}
       {!fund.is_active ? <Notice>Esta caixinha está encerrada e não aceita novos lançamentos.</Notice> : null}
 
@@ -94,8 +111,8 @@ export default async function ManageFundPage({ params, searchParams }: PageProps
           <Card className="flex flex-col gap-4">
             <h2 className="text-2xl font-semibold">Responsáveis</h2>
             <p>
-              Responsáveis registram lançamentos desta caixinha, mas não alteram suas configurações. Administradores
-              sempre podem.
+              Responsáveis registram lançamentos desta caixinha, mas não alteram suas configurações.{" "}
+              {group ? "Os responsáveis do grupo sempre podem." : "Administradores sempre podem."}
             </p>
             {managers.length === 0 ? (
               <p>Nenhum responsável designado.</p>
@@ -125,6 +142,7 @@ export default async function ManageFundPage({ params, searchParams }: PageProps
                 pixInstructions: fund.pix_instructions ?? "",
                 isActive: fund.is_active,
               }}
+              groupName={group?.name ?? null}
             />
           </Card>
 

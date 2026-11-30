@@ -301,3 +301,21 @@ Migration `20261127000100_vacancies.sql`.
   exclusão pedida pelo titular. Ninguém exclui a si mesmo; superadmin não é excluído por aqui;
   administrador só pelo superadmin. Desativar (situação `Desativado`) continua sendo o
   caminho para só bloquear o acesso.
+
+## Grupos
+
+- `member_groups` e `member_group_members`: qualquer integrante ativo cria um grupo
+  (`create_member_group`) e vira responsável. Só responsáveis adicionam, removem e promovem
+  (`group_add_member`, `group_remove_member`, `group_set_manager`); qualquer um sai. O grupo
+  nunca fica sem responsável enquanto houver participantes.
+- Visibilidade: quem não participa não vê o grupo. `members.manage` (administração) vê nome e
+  participantes e pode ajustar participantes e responsáveis, mas não lê fórum nem caixinhas.
+- Fórum do grupo: `forum_categories.group_id`. As políticas usam `can_see_forum_category` e
+  `can_moderate_category`: só participantes leem e escrevem; quem modera são os responsáveis do
+  grupo (a moderação geral não entra).
+- Caixinha do grupo: `funds.visibility = 'group'` com `group_id` (CHECK amarra os dois).
+  `can_configure_fund` (responsáveis do grupo) substitui o `finance.write` nessas caixinhas, e
+  `can_view_fund` fecha fluxo de caixa e despesas ao grupo. O financeiro geral não as vê.
+  Responsável pela caixinha precisa participar do grupo; ao sair, perde a responsabilidade.
+- Exclusão do grupo (`delete_member_group`): só responsáveis; recusada se houver caixinha do
+  grupo; apaga o fórum do grupo e devolve as fotos para o servidor remover do storage.

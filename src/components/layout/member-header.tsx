@@ -14,6 +14,7 @@ const COMMUNITY: NavItem[] = [
   { href: "/agenda", label: "Agenda" },
   { href: "/historias", label: "Histórias" },
   { href: "/forum", label: "Fórum" },
+  { href: "/grupos", label: "Grupos" },
   { href: "/museu", label: "Museu" },
   { href: "/diretorio", label: "Membros" },
 ];

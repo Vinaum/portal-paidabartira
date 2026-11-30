@@ -22,6 +22,14 @@ export default async function ForumCategoryPage({ params }: PageProps<"/forum/c/
       <SectionHeading as="h1" kicker="Fórum" title={category.name} />
       {category.description ? <p className="max-w-prose">{category.description}</p> : null}
       {!category.isActive ? <Notice>Categoria inativa: só quem gerencia o fórum a vê.</Notice> : null}
+      {category.groupId ? (
+        <Notice>
+          Fórum fechado do grupo: só quem participa vê.{" "}
+          <Link href={`/grupos/${category.groupId}`} className="font-semibold underline">
+            Ver o grupo
+          </Link>
+        </Notice>
+      ) : null}
       <p>
         <Link href="/forum" className="underline underline-offset-4">
           Voltar ao fórum

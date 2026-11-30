@@ -14,6 +14,7 @@ const categoryRow = z.object({
   description: z.string().nullable(),
   position: z.number(),
   is_active: z.boolean(),
+  group_id: z.uuid().nullable(),
 });
 export type ForumCategory = {
   id: string;
@@ -22,6 +23,8 @@ export type ForumCategory = {
   description: string | null;
   position: number;
   isActive: boolean;
+  /** Categoria fechada de um grupo (só o grupo vê). */
+  groupId: string | null;
 };
 
 const topicRow = z.object({
@@ -83,6 +86,7 @@ function toCategory(row: z.infer<typeof categoryRow>): ForumCategory {
     description: row.description,
     position: row.position,
     isActive: row.is_active,
+    groupId: row.group_id,
   };
 }
 
@@ -91,7 +95,7 @@ export async function listCategories(): Promise<ForumCategory[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("forum_categories")
-    .select("id, slug, name, description, position, is_active")
+    .select("id, slug, name, description, position, is_active, group_id")
     .order("position")
     .order("name");
   if (error) throw new Error(`Falha ao ler as categorias: ${error.message}`);
@@ -103,7 +107,7 @@ export async function getCategoryBySlug(slug: string): Promise<ForumCategory | n
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("forum_categories")
-    .select("id, slug, name, description, position, is_active")
+    .select("id, slug, name, description, position, is_active, group_id")
     .eq("slug", slug)
     .maybeSingle();
   if (error) throw new Error(`Falha ao ler a categoria: ${error.message}`);
@@ -155,7 +159,7 @@ export async function getTopic(id: string): Promise<(ForumTopic & { category: Fo
     namesFor([row.author_id]),
     supabase
       .from("forum_categories")
-      .select("id, slug, name, description, position, is_active")
+      .select("id, slug, name, description, position, is_active, group_id")
       .eq("id", row.category_id)
       .maybeSingle(),
   ]);
@@ -241,4 +245,11 @@ export async function getPost(id: string): Promise<(ForumPost & { topicId: strin
 export async function markTopicRead(topicId: string): Promise<void> {
   const supabase = await createClient();
   await supabase.rpc("forum_mark_read", { p_topic_id: topicId });
+}
+
+/** Quem está logado modera este tópico? (moderação geral ou responsável do grupo) */
+export async function canModerateTopic(topicId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("forum_can_moderate", { p_topic_id: topicId });
+  return data === true;
 }

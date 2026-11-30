@@ -9,7 +9,7 @@ import { SubmitButton } from "@/features/auth/components/submit-button";
 import { initialFormState } from "@/lib/form";
 
 import { saveFund } from "../actions";
-import { FUND_VISIBILITIES, VISIBILITY_LABELS } from "../schemas";
+import { FUND_VISIBILITIES, GENERAL_FUND_VISIBILITIES, VISIBILITY_LABELS } from "../schemas";
 
 export type FundFormValues = {
   id: string;
@@ -35,7 +35,7 @@ const EMPTY: FundFormValues = {
   isActive: true,
 };
 
-export function FundForm({ fund = EMPTY }: { fund?: FundFormValues }) {
+export function FundForm({ fund = EMPTY, groupName }: { fund?: FundFormValues; groupName?: string | null }) {
   const [state, formAction] = useActionState(saveFund, initialFormState);
   const errors = state.fieldErrors ?? {};
   const v = (key: Exclude<keyof FundFormValues, "isActive">) => state.values?.[key] ?? fund[key];
@@ -60,19 +60,26 @@ export function FundForm({ fund = EMPTY }: { fund?: FundFormValues }) {
         hint="Exemplo: 50000,00. Aparece como barra de progresso."
         error={errors.goal}
       />
-      <SelectField
-        name="visibility"
-        label="Quem vê o total arrecadado"
-        defaultValue={v("visibility")}
-        hint="Saídas, saldo e fluxo de caixa são sempre só para integrantes. Ninguém vê quem contribuiu."
-        error={errors.visibility}
-      >
-        {FUND_VISIBILITIES.map((option) => (
-          <option key={option} value={option}>
-            {VISIBILITY_LABELS[option]}
-          </option>
-        ))}
-      </SelectField>
+      {groupName ? (
+        <p>
+          <input type="hidden" name="visibility" value="group" />
+          <strong>Quem vê:</strong> só quem participa do grupo {groupName}.
+        </p>
+      ) : (
+        <SelectField
+          name="visibility"
+          label="Quem vê o total arrecadado"
+          defaultValue={v("visibility")}
+          hint="Saídas, saldo e fluxo de caixa são sempre só para integrantes. Ninguém vê quem contribuiu."
+          error={errors.visibility}
+        >
+          {GENERAL_FUND_VISIBILITIES.map((option) => (
+            <option key={option} value={option}>
+              {VISIBILITY_LABELS[option]}
+            </option>
+          ))}
+        </SelectField>
+      )}
       <fieldset className="flex flex-col gap-4 rounded-sm border border-sepia p-4">
         <legend className="px-2 font-semibold">Como contribuir (PIX)</legend>
         <TextField name="pixKey" label="Chave PIX (opcional)" maxLength={140} defaultValue={v("pixKey")} error={errors.pixKey}

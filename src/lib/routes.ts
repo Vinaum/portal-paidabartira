@@ -10,6 +10,7 @@ export const PROTECTED_PREFIXES = [
   "/carrinho",
   "/historias",
   "/forum",
+  "/grupos",
   "/admin",
 ] as const;
 

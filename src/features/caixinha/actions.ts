@@ -28,7 +28,9 @@ function revalidateFinance(fundId?: string) {
 }
 
 export async function saveFund(_previous: FormState, formData: FormData): Promise<FormState> {
-  const manager = await requirePermission(PERMISSIONS.financeWrite);
+  // Editar: o banco decide (financeiro geral ou responsável do grupo da caixinha).
+  // Criar caixinha geral: só o financeiro.
+  const manager = text(formData, "fundId") ? await requireActiveMember() : await requirePermission(PERMISSIONS.financeWrite);
   const values = {
     fundId: text(formData, "fundId"),
     name: text(formData, "name"),
@@ -55,6 +57,9 @@ export async function saveFund(_previous: FormState, formData: FormData): Promis
     is_active: input.isActive,
   };
 
+  if (!input.fundId && input.visibility === "group") {
+    return { status: "error", message: "Caixinha de grupo é criada na página do grupo.", values };
+  }
   if (input.fundId) {
     const { data, error } = await supabase.from("funds").update(fields).eq("id", input.fundId).select("id");
     if (error || !data?.length) return { status: "error", message: "Não foi possível salvar a caixinha.", values };
@@ -122,7 +127,8 @@ export async function reverseEntry(_previous: FormState, formData: FormData): Pr
 }
 
 export async function setFundManager(_previous: FormState, formData: FormData): Promise<FormState> {
-  await requirePermission(PERMISSIONS.financeWrite);
+  // O banco decide: financeiro geral ou responsável do grupo da caixinha.
+  await requireActiveMember();
   const parsed = managerSchema.safeParse({
     fundId: text(formData, "fundId"),
     memberId: text(formData, "memberId"),
@@ -144,7 +150,7 @@ export async function setFundManager(_previous: FormState, formData: FormData): 
 
 /** Exclui a caixinha. O banco recusa se houver lançamentos: nesse caso, encerre-a. */
 export async function deleteFund(_previous: FormState, formData: FormData): Promise<FormState> {
-  await requirePermission(PERMISSIONS.financeWrite);
+  await requireActiveMember();
   const parsed = fundIdSchema.safeParse({ fundId: text(formData, "fundId") });
   if (!parsed.success) return { status: "error", message: "Caixinha inválida." };
   if (!isDeleteConfirmed(formData)) return { status: "error", message: "Marque a confirmação para excluir." };

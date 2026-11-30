@@ -2,10 +2,13 @@ import { z } from "zod";
 
 import { parseBRL } from "./money";
 
-export const FUND_VISIBILITIES = ["public", "members"] as const;
+export const FUND_VISIBILITIES = ["public", "members", "group"] as const;
+/** Opções do formulário: caixinha de grupo só nasce pelo próprio grupo. */
+export const GENERAL_FUND_VISIBILITIES = ["public", "members"] as const;
 export const VISIBILITY_LABELS = {
   public: "Pública: qualquer visitante vê o total arrecadado",
   members: "Só integrantes",
+  group: "Só o grupo",
 } as const satisfies Record<(typeof FUND_VISIBILITIES)[number], string>;
 
 export const EXPENSE_CATEGORIES = [

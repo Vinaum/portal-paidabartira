@@ -57,6 +57,7 @@ export function FundCard({ fund, href, showSpent = false }: { fund: FundOverview
         <span className="flex gap-2">
           {!fund.is_active ? <Stamp tone="preto">Encerrada</Stamp> : null}
           {fund.visibility === "members" ? <Stamp tone="preto">Só integrantes</Stamp> : null}
+          {fund.visibility === "group" ? <Stamp tone="verde">Grupo{fund.group_name ? `: ${fund.group_name}` : ""}</Stamp> : null}
         </span>
       </div>
       {fund.description ? <p className="whitespace-pre-line">{fund.description}</p> : null}

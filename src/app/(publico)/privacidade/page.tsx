@@ -29,9 +29,9 @@ export default function PrivacyPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-2xl font-semibold">O que mudou nesta versão</h2>
         <p>
-          Esta versão passa a cobrir o convite direto: a administração pode cadastrar o nome, o e-mail e, se quiser, o
-          WhatsApp de quem convida, e essa pessoa aceita a política ao criar a conta. Também explica que a
-          administração pode excluir uma conta, com o motivo registrado. A versão anterior cobriu o Fórum.
+          Esta versão passa a cobrir os grupos: quem participa de cada grupo e o fórum e as caixinhas do grupo, que
+          só quem participa vê. A versão anterior cobriu o convite direto pela administração e a exclusão de conta
+          pela administração.
         </p>
       </section>
 
@@ -81,6 +81,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Histórias e comentários:</strong> o texto e até 4 fotos por história, e os comentários que você
             escrever. O seu nome de exibição aparece junto como autor.
+          </li>
+          <li>
+            <strong>Grupos:</strong> os grupos de que você participa, se é responsável e quem o adicionou. O fórum e as
+            caixinhas de um grupo seguem as mesmas regras do Fórum e da Caixinha, mas fechados ao grupo.
           </li>
           <li>
             <strong>Fórum:</strong> os tópicos e respostas que você escrever, com até 4 fotos por mensagem, e a data
@@ -138,6 +142,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Histórias, comentários e agenda:</strong> só integrantes ativos. A moderação pode ocultar uma
             história; ela segue visível para quem a escreveu.
+          </li>
+          <li>
+            <strong>Grupos:</strong> só quem participa vê o grupo, quem está nele, o fórum e as caixinhas do grupo. A
+            administração vê o nome e os participantes, para resolver problemas, mas não o fórum nem as caixinhas.
           </li>
           <li>
             <strong>Fórum:</strong> só integrantes ativos. A moderação pode ocultar um tópico ou uma resposta; o
@@ -256,7 +264,7 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <p className="rotulo text-sepia-escuro">Versão {POLICY_VERSION} · 26 de novembro de 2026</p>
+      <p className="rotulo text-sepia-escuro">Versão {POLICY_VERSION} · 29 de novembro de 2026</p>
     </article>
   );
 }

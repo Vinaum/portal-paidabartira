@@ -4,7 +4,7 @@ import { DEFAULT_AFTER_LOGIN, isProtectedPath, safeNextPath } from "@/lib/routes
 
 describe("isProtectedPath", () => {
   it("protege as áreas restritas e suas subrotas", () => {
-    for (const path of ["/painel", "/admin", "/admin/caixinha", "/diretorio/abc", "/historias", "/forum", "/forum/t/abc", "/financeiro", "/financeiro/abc/gerenciar", "/pedidos", "/pedidos/gestao"]) {
+    for (const path of ["/painel", "/admin", "/admin/caixinha", "/diretorio/abc", "/historias", "/forum", "/forum/t/abc", "/grupos", "/grupos/abc", "/financeiro", "/financeiro/abc/gerenciar", "/pedidos", "/pedidos/gestao"]) {
       expect(isProtectedPath(path)).toBe(true);
     }
   });

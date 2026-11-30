@@ -16,10 +16,9 @@ import {
   ModerationForms,
   ReplyForm,
 } from "@/features/forum/components/forum-forms";
-import { getTopic, listPosts, markTopicRead } from "@/features/forum/queries";
+import { canModerateTopic, getTopic, listPosts, markTopicRead } from "@/features/forum/queries";
 import { requireActiveMember } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/format";
-import { PERMISSIONS } from "@/lib/permissions";
 
 export const metadata: Metadata = { title: "Tópico do fórum" };
 
@@ -34,7 +33,8 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/fo
   await markTopicRead(topic.id);
 
   const isAuthor = topic.authorId === member.id;
-  const canModerate = member.permissions.includes(PERMISSIONS.forumModerate);
+  // Moderação geral nas categorias comuns; responsáveis do grupo na categoria do grupo.
+  const canModerate = await canModerateTopic(topic.id);
   const othersReplied = posts.some((post) => post.authorId !== member.id);
   const hasOpening = posts.some((post) => post.isOpening);
 
